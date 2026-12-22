@@ -1,174 +1,2366 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ApexBuild — B2B-лендинг с калькулятором стоимости (Демо)</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Вектор-Пром — Инженерная разработка B2B-порталов, CRM и интеграций с 1С</title>
+  <meta name="description" content="Проектирование и разработка B2B-порталов, учётных систем и интеграций с 1С для производственных, оптовых и логистических компаний.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #ffffff; --ink: #0f172a; --muted: #475569; --soft: #f8fafc;
-      --border: #e2e8f0; --primary: #2563eb; --primary-dark: #1d4ed8; --green: #16a34a;
+      --bg-paper: #FAFAF7;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F3F1EC;
+      --ink-primary: #141413;
+      --ink-secondary: #57534E;
+      --ink-tertiary: #78716C;
+      --hairline: #E2E0D8;
+      --hairline-strong: #C7C4B8;
+      --accent: #1E3A5F;
+      --accent-hover: #162C49;
+      --accent-tint: #EEF2F6;
+      --danger: #991B1B;
+      --danger-tint: #FEF2F2;
+      --success: #166534;
+      --success-tint: #F0FDF4;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --font-sans: 'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --container-max: 1240px;
+      --gutter: clamp(20px, 4vw, 48px);
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Inter', system-ui, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.6; }
-    .container { max-width: 1100px; margin: 0 auto; padding: 0 22px; }
-    header { border-bottom: 1px solid var(--border); padding: 16px 0; position: sticky; top: 0; background: rgba(255,255,255,0.92); backdrop-filter: blur(8px); z-index: 20; }
-    .nav { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-    .logo { font-weight: 800; font-size: 19px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; }
-    .pill { font-size: 11px; background: #eff6ff; color: var(--primary); padding: 4px 10px; border-radius: 999px; font-weight: 700; }
-    nav a { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 600; margin-left: 18px; }
-    nav a:hover { color: var(--primary); }
-    .hero { padding: 72px 0 56px; background: linear-gradient(180deg, #f8fafc, #ffffff); border-bottom: 1px solid var(--border); }
-    .hero-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 36px; align-items: center; }
-    @media (max-width: 820px) { .hero-grid { grid-template-columns: 1fr; } nav { display: none; } }
-    h1 { font-size: clamp(30px, 4.4vw, 46px); line-height: 1.12; letter-spacing: -0.03em; margin: 14px 0 18px; }
-    .lead { font-size: 17px; color: var(--muted); margin-bottom: 24px; }
-    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 24px; }
-    .metric { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
-    .metric b { font-size: 22px; display: block; color: var(--primary); }
-    .metric span { font-size: 12px; color: var(--muted); }
-    .calc-box {
-      background: #fff; border: 1px solid var(--border); border-radius: 20px; padding: 26px;
-      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
+
+    *, *::before, *::after {
+      box-sizing: border-box;
     }
-    .calc-box h2 { font-size: 20px; margin-bottom: 16px; }
-    .field { margin-bottom: 14px; }
-    .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--muted); }
-    .field select, .field input[type="range"] { width: 100%; }
-    select, input[type="text"], input[type="tel"] {
-      width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-family: inherit; font-size: 14px;
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-paper);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
-    .checks { display: grid; gap: 8px; margin: 14px 0 18px; }
-    .checks label { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
-    .price-out {
-      background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 14px; padding: 14px 16px;
-      display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;
+
+    body {
+      margin: 0;
+      background-color: var(--bg-paper);
+      color: var(--ink-primary);
     }
-    .price-out .sum { font-size: 24px; font-weight: 800; color: var(--primary-dark); }
-    .price-out .days { font-size: 13px; color: var(--muted); font-weight: 600; }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--container-max);
+      margin-inline: auto;
+      padding-inline: var(--gutter);
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--ink-primary);
+      color: var(--bg-surface);
+      padding: 10px 16px;
+      font-size: 0.875rem;
+      z-index: 1000;
+    }
+
+    .skip-link:focus {
+      left: 16px;
+      top: 16px;
+    }
+
+    /* Top Navigation */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background-color: rgba(250, 250, 247, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      min-height: 68px;
+      padding-block: 12px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.9375rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-primary);
+      white-space: nowrap;
+    }
+
+    .brand-square {
+      width: 10px;
+      height: 10px;
+      background-color: var(--accent);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .brand-descriptor {
+      font-size: 0.8125rem;
+      color: var(--ink-secondary);
+      padding-left: 16px;
+      border-left: 1px solid var(--hairline);
+      white-space: nowrap;
+    }
+
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .nav-link {
+      font-size: 0.875rem;
+      color: var(--ink-secondary);
+      padding-block: 4px;
+      border-bottom: 1px solid transparent;
+      transition: color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+    }
+
+    .nav-link:hover {
+      color: var(--ink-primary);
+      border-bottom-color: var(--ink-primary);
+    }
+
+    .portfolio-return {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--ink-secondary);
+      padding: 6px 12px;
+      border: 1px solid var(--hairline);
+      background-color: var(--bg-surface);
+      white-space: nowrap;
+      transition: border-color 160ms var(--ease-out), color 160ms var(--ease-out), background-color 160ms var(--ease-out), transform 120ms var(--ease-out);
+    }
+
+    .portfolio-return:hover {
+      border-color: var(--hairline-strong);
+      color: var(--ink-primary);
+      background-color: var(--bg-subtle);
+    }
+
+    .portfolio-return:active {
+      transform: scale(0.97);
+    }
+
+    /* Buttons */
     .btn {
-      width: 100%; background: var(--primary); color: #fff; border: none; padding: 13px 18px;
-      border-radius: 12px; font-weight: 700; font-size: 15px; cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      line-height: 1.2;
+      padding: 13px 22px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-align: center;
+      transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), color 160ms var(--ease-out), transform 120ms var(--ease-out);
     }
-    .btn:hover { background: var(--primary-dark); }
-    section.block { padding: 56px 0; }
-    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin-top: 22px; }
-    .card { background: var(--soft); border: 1px solid var(--border); border-radius: 16px; padding: 22px; }
-    .card h3 { font-size: 17px; margin-bottom: 8px; }
-    .card p { font-size: 14px; color: var(--muted); }
-    .ok-msg { display: none; margin-top: 12px; padding: 11px 14px; border-radius: 10px; background: #dcfce7; color: #166534; font-size: 13px; font-weight: 600; }
-    footer { border-top: 1px solid var(--border); padding: 26px 0; color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: var(--bg-surface);
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-surface);
+      color: var(--ink-primary);
+      border-color: var(--hairline-strong);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-subtle);
+      border-color: var(--ink-primary);
+    }
+
+    .btn-quiet {
+      background-color: transparent;
+      color: var(--ink-primary);
+      border-color: var(--hairline);
+    }
+
+    .btn-quiet:hover {
+      background-color: var(--bg-surface);
+      border-color: var(--hairline-strong);
+    }
+
+    /* Sections */
+    .section {
+      padding-block: clamp(56px, 7vw, 104px);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .section-tight {
+      padding-block: clamp(44px, 5vw, 72px);
+    }
+
+    /* Hero: Asymmetric Editorial Opening */
+    .hero-section {
+      padding-top: clamp(48px, 6vw, 88px);
+      padding-bottom: clamp(56px, 7vw, 96px);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: clamp(32px, 5vw, 72px);
+      align-items: start;
+    }
+
+    .hero-meta {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-tertiary);
+      margin: 0 0 20px;
+    }
+
+    .hero-title {
+      font-size: clamp(2.125rem, 4.1vw, 3.5rem);
+      font-weight: 600;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      color: var(--ink-primary);
+      margin: 0 0 24px;
+      max-width: 18ch;
+    }
+
+    .hero-lead {
+      font-size: clamp(1rem, 1.3vw, 1.125rem);
+      line-height: 1.6;
+      color: var(--ink-secondary);
+      margin: 0 0 36px;
+      max-width: 54ch;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .spec-panel {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--hairline);
+    }
+
+    .spec-panel-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--hairline);
+      background-color: var(--bg-subtle);
+    }
+
+    .spec-panel-title {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-primary);
+      margin: 0;
+    }
+
+    .spec-panel-code {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--ink-tertiary);
+    }
+
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .spec-table tr {
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .spec-table tr:last-child {
+      border-bottom: none;
+    }
+
+    .spec-table th,
+    .spec-table td {
+      padding: 13px 22px;
+      font-size: 0.875rem;
+      text-align: left;
+      vertical-align: baseline;
+    }
+
+    .spec-table th {
+      font-weight: 400;
+      color: var(--ink-secondary);
+    }
+
+    .spec-table td {
+      font-family: var(--font-mono);
+      font-weight: 500;
+      color: var(--ink-primary);
+      text-align: right;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .spec-panel-foot {
+      padding: 12px 22px;
+      border-top: 1px solid var(--hairline);
+      font-size: 0.75rem;
+      color: var(--ink-tertiary);
+      background-color: var(--bg-paper);
+    }
+
+    /* Section Headings (Asymmetric Layout) */
+    .split-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      gap: clamp(32px, 5vw, 72px);
+      align-items: start;
+    }
+
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-tertiary);
+      margin: 0 0 12px;
+    }
+
+    .section-title {
+      font-size: clamp(1.625rem, 2.7vw, 2.375rem);
+      font-weight: 600;
+      line-height: 1.14;
+      letter-spacing: -0.025em;
+      color: var(--ink-primary);
+      margin: 0 0 16px;
+    }
+
+    .section-lead {
+      font-size: 0.9375rem;
+      line-height: 1.6;
+      color: var(--ink-secondary);
+      margin: 0;
+      max-width: 38ch;
+    }
+
+    /* Architectural Deliverables Table */
+    .deliverables-list {
+      border-top: 1px solid var(--ink-primary);
+    }
+
+    .deliverable-row {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 24px;
+      padding-block: 24px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .deliverable-name {
+      font-size: 1.0625rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      margin: 0 0 6px;
+      letter-spacing: -0.01em;
+    }
+
+    .deliverable-tag {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--ink-tertiary);
+      margin: 0;
+    }
+
+    .deliverable-desc {
+      font-size: 0.9375rem;
+      color: var(--ink-secondary);
+      margin: 0 0 10px;
+      line-height: 1.6;
+    }
+
+    .deliverable-output {
+      font-family: var(--font-mono);
+      font-size: 0.78125rem;
+      color: var(--ink-primary);
+      margin: 0;
+    }
+
+    .deliverable-output span {
+      color: var(--ink-tertiary);
+    }
+
+    /* Reference Cases Strip (Asymmetric 2-Column Editorial Split) */
+    .cases-strip {
+      margin-top: clamp(40px, 5vw, 64px);
+      border-top: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+      background-color: var(--bg-surface);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .case-item {
+      padding: clamp(24px, 3vw, 36px);
+    }
+
+    .case-item + .case-item {
+      border-left: 1px solid var(--hairline);
+    }
+
+    .case-sector {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin: 0 0 10px;
+    }
+
+    .case-title {
+      font-size: 1.1875rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      margin: 0 0 12px;
+      color: var(--ink-primary);
+    }
+
+    .case-summary {
+      font-size: 0.9375rem;
+      color: var(--ink-secondary);
+      margin: 0 0 20px;
+      line-height: 1.58;
+    }
+
+    .case-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .case-metric-val {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .case-metric-key {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--ink-tertiary);
+      margin-top: 2px;
+    }
+
+    .case-demo-link {
+      display: inline-block;
+      margin-top: 18px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--accent);
+      border-bottom: 1px solid var(--accent);
+      padding-bottom: 2px;
+      transition: color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+    }
+
+    .case-demo-link:hover {
+      color: var(--ink-primary);
+      border-bottom-color: var(--ink-primary);
+    }
+
+    /* Interactive Configurator Section */
+    .configurator-header {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: clamp(24px, 4vw, 64px);
+      align-items: end;
+      margin-bottom: clamp(32px, 4vw, 48px);
+    }
+
+    .configurator-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: clamp(28px, 4vw, 56px);
+      align-items: start;
+    }
+
+    .config-block {
+      margin-bottom: 36px;
+    }
+
+    .config-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .config-block-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--ink-primary);
+    }
+
+    .config-block-title {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      margin: 0;
+    }
+
+    .config-block-hint {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--ink-tertiary);
+    }
+
+    /* Scope Radio List */
+    .scope-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .option-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 16px 18px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--hairline);
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out), transform 120ms var(--ease-out);
+    }
+
+    .option-card:hover {
+      border-color: var(--hairline-strong);
+      background-color: #FCFBF9;
+    }
+
+    .option-card:active {
+      transform: scale(0.985);
+    }
+
+    .option-card input {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+      pointer-events: none;
+    }
+
+    .option-card.is-selected {
+      border-color: var(--accent);
+      background-color: var(--accent-tint);
+    }
+
+    .option-card:has(input:focus-visible) {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .option-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .option-title {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .option-indicator {
+      width: 14px;
+      height: 14px;
+      border: 1px solid var(--hairline-strong);
+      background-color: var(--bg-surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out);
+    }
+
+    .option-indicator::after {
+      content: '';
+      width: 6px;
+      height: 6px;
+      background-color: transparent;
+      transition: background-color 160ms var(--ease-out);
+    }
+
+    .option-card.is-selected .option-indicator {
+      border-color: var(--accent);
+    }
+
+    .option-card.is-selected .option-indicator::after {
+      background-color: var(--accent);
+    }
+
+    .option-desc {
+      font-size: 0.8125rem;
+      color: var(--ink-secondary);
+      line-height: 1.45;
+    }
+
+    .option-meta {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--ink-tertiary);
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Scale Segmented Control */
+    .scale-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border: 1px solid var(--hairline);
+      background-color: var(--bg-surface);
+    }
+
+    .scale-option {
+      position: relative;
+      padding: 14px 16px;
+      cursor: pointer;
+      border-right: 1px solid var(--hairline);
+      transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
+    }
+
+    .scale-option:last-child {
+      border-right: none;
+    }
+
+    .scale-option:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    .scale-option input {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+      pointer-events: none;
+    }
+
+    .scale-option.is-selected {
+      background-color: var(--accent);
+      color: var(--bg-surface);
+    }
+
+    .scale-option:has(input:focus-visible) {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    .scale-name {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .scale-detail {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--ink-secondary);
+      line-height: 1.4;
+    }
+
+    .scale-option.is-selected .scale-detail {
+      color: rgba(255, 255, 255, 0.82);
+    }
+
+    /* Engineering Modules List */
+    .modules-list {
+      border: 1px solid var(--hairline);
+      background-color: var(--bg-surface);
+    }
+
+    .module-row {
+      position: relative;
+      display: grid;
+      grid-template-columns: 20px minmax(0, 1fr) auto;
+      gap: 14px;
+      align-items: start;
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--hairline);
+      cursor: pointer;
+      transition: background-color 160ms var(--ease-out);
+    }
+
+    .module-row:last-child {
+      border-bottom: none;
+    }
+
+    .module-row:hover {
+      background-color: #FCFBF9;
+    }
+
+    .module-row.is-selected {
+      background-color: var(--accent-tint);
+    }
+
+    .module-row input {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+      pointer-events: none;
+    }
+
+    .module-row:has(input:focus-visible) {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    .module-box {
+      width: 16px;
+      height: 16px;
+      margin-top: 2px;
+      border: 1px solid var(--hairline-strong);
+      background-color: var(--bg-surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 160ms var(--ease-out);
+    }
+
+    .module-box::after {
+      content: '';
+      width: 8px;
+      height: 8px;
+      background-color: transparent;
+      transition: background-color 160ms var(--ease-out);
+    }
+
+    .module-row.is-selected .module-box {
+      border-color: var(--accent);
+    }
+
+    .module-row.is-selected .module-box::after {
+      background-color: var(--accent);
+    }
+
+    .module-title {
+      display: block;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: var(--ink-primary);
+      margin-bottom: 2px;
+    }
+
+    .module-desc {
+      display: block;
+      font-size: 0.8125rem;
+      color: var(--ink-secondary);
+      line-height: 1.45;
+    }
+
+    .module-cost {
+      font-family: var(--font-mono);
+      font-size: 0.78125rem;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Live Itemized Specification Sheet */
+    .spec-sheet {
+      position: sticky;
+      top: 92px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--ink-primary);
+    }
+
+    .sheet-head {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--hairline);
+      background-color: var(--bg-subtle);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .sheet-title {
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin: 0;
+      color: var(--ink-primary);
+    }
+
+    .sheet-doc-id {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--ink-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sheet-body {
+      padding: 22px 24px;
+    }
+
+    .sheet-summary-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 0.875rem;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .sheet-summary-label {
+      color: var(--ink-secondary);
+    }
+
+    .sheet-summary-value {
+      font-weight: 600;
+      color: var(--ink-primary);
+      text-align: right;
+    }
+
+    .sheet-subtitle {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-tertiary);
+      margin: 0 0 10px;
+    }
+
+    .sheet-components {
+      list-style: none;
+      margin: 0 0 22px;
+      padding: 0;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .sheet-components li {
+      padding: 8px 0;
+      border-bottom: 1px solid var(--hairline);
+      font-size: 0.84375rem;
+      color: var(--ink-primary);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .sheet-components li span.comp-code {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--ink-tertiary);
+      flex-shrink: 0;
+    }
+
+    .stages-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 22px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .stages-table th,
+    .stages-table td {
+      padding: 8px 0;
+      border-bottom: 1px solid var(--hairline);
+      font-size: 0.84375rem;
+    }
+
+    .stages-table th {
+      font-weight: 400;
+      color: var(--ink-secondary);
+      text-align: left;
+    }
+
+    .stages-table td {
+      font-family: var(--font-mono);
+      color: var(--ink-primary);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .stages-table tr.stage-total th,
+    .stages-table tr.stage-total td {
+      font-weight: 600;
+      color: var(--ink-primary);
+      border-bottom-color: var(--ink-primary);
+    }
+
+    .budget-box {
+      padding: 16px 0 4px;
+    }
+
+    .budget-label {
+      font-size: 0.8125rem;
+      color: var(--ink-secondary);
+      margin: 0 0 6px;
+    }
+
+    .budget-value {
+      font-family: var(--font-mono);
+      font-size: clamp(1.375rem, 2.2vw, 1.75rem);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+      margin: 0 0 8px;
+      transition: opacity 160ms var(--ease-out);
+    }
+
+    .budget-disclaimer {
+      font-size: 0.75rem;
+      line-height: 1.45;
+      color: var(--ink-tertiary);
+      margin: 0;
+    }
+
+    .sheet-actions {
+      padding: 18px 24px 22px;
+      border-top: 1px solid var(--hairline);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      background-color: var(--bg-paper);
+    }
+
+    /* Request Form Block */
+    .request-panel {
+      margin-top: clamp(40px, 5vw, 56px);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--hairline);
+      padding: clamp(24px, 3.5vw, 40px);
+    }
+
+    .request-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      gap: clamp(24px, 4vw, 56px);
+      align-items: start;
+    }
+
+    .request-config-preview {
+      margin-top: 20px;
+      padding: 14px 16px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--hairline);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      line-height: 1.55;
+      color: var(--ink-secondary);
+    }
+
+    .request-config-preview strong {
+      display: block;
+      color: var(--ink-primary);
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-field-full {
+      grid-column: 1 / -1;
+    }
+
+    .form-label {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+
+    .form-label span {
+      color: var(--ink-tertiary);
+      font-weight: 400;
+    }
+
+    .form-input,
+    .form-textarea {
+      width: 100%;
+      padding: 11px 14px;
+      font-size: 0.9375rem;
+      color: var(--ink-primary);
+      background-color: var(--bg-paper);
+      border: 1px solid var(--hairline-strong);
+      border-radius: 0;
+      transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out);
+    }
+
+    .form-input:focus,
+    .form-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      background-color: var(--bg-surface);
+    }
+
+    .form-input[aria-invalid="true"],
+    .form-textarea[aria-invalid="true"] {
+      border-color: var(--danger);
+      background-color: var(--danger-tint);
+    }
+
+    .form-textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    .field-error {
+      font-size: 0.78125rem;
+      color: var(--danger);
+      min-height: 18px;
+    }
+
+    .form-footer {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-top: 6px;
+    }
+
+    .form-note {
+      font-size: 0.78125rem;
+      color: var(--ink-tertiary);
+      max-width: 44ch;
+      margin: 0;
+    }
+
+    .form-confirmation {
+      display: none;
+      padding: 24px;
+      background-color: var(--success-tint);
+      border: 1px solid var(--success);
+    }
+
+    .form-confirmation.is-visible {
+      display: block;
+    }
+
+    .confirmation-title {
+      font-size: 1.0625rem;
+      font-weight: 600;
+      color: var(--success);
+      margin: 0 0 8px;
+    }
+
+    .confirmation-text {
+      font-size: 0.9375rem;
+      color: var(--ink-primary);
+      margin: 0 0 16px;
+      line-height: 1.55;
+    }
+
+    .confirmation-summary {
+      font-family: var(--font-mono);
+      font-size: 0.78125rem;
+      color: var(--ink-secondary);
+      padding: 12px 14px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--hairline);
+      margin-bottom: 18px;
+      white-space: pre-line;
+    }
+
+    /* FAQ & Engineering Standards */
+    .faq-list {
+      border-top: 1px solid var(--ink-primary);
+    }
+
+    .faq-item {
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .faq-summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 20px 0;
+      font-size: 1.0625rem;
+      font-weight: 500;
+      color: var(--ink-primary);
+      cursor: pointer;
+      transition: color 160ms var(--ease-out);
+    }
+
+    .faq-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .faq-summary:hover {
+      color: var(--accent);
+    }
+
+    .faq-toggle {
+      font-family: var(--font-mono);
+      font-size: 1.125rem;
+      line-height: 1;
+      color: var(--ink-tertiary);
+      flex-shrink: 0;
+      width: 20px;
+      text-align: center;
+    }
+
+    .faq-item[open] .faq-toggle::before {
+      content: '−';
+    }
+
+    .faq-item:not([open]) .faq-toggle::before {
+      content: '+';
+    }
+
+    .faq-answer {
+      padding: 0 36px 22px 0;
+      font-size: 0.9375rem;
+      line-height: 1.65;
+      color: var(--ink-secondary);
+      margin: 0;
+      max-width: 66ch;
+    }
+
+    .standards-aside-note {
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid var(--hairline);
+      font-family: var(--font-mono);
+      font-size: 0.78125rem;
+      line-height: 1.6;
+      color: var(--ink-tertiary);
+    }
+
+    /* Footer */
+    .site-footer {
+      padding-block: 36px;
+      background-color: var(--bg-paper);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .footer-brand {
+      font-weight: 700;
+      font-size: 0.875rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-primary);
+      margin: 0 0 6px;
+    }
+
+    .footer-note {
+      font-size: 0.8125rem;
+      color: var(--ink-tertiary);
+      margin: 0;
+      max-width: 58ch;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      font-size: 0.875rem;
+    }
+
+    .footer-link {
+      color: var(--ink-secondary);
+      border-bottom: 1px solid var(--hairline-strong);
+      padding-bottom: 2px;
+      transition: color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+    }
+
+    .footer-link:hover {
+      color: var(--ink-primary);
+      border-bottom-color: var(--ink-primary);
+    }
+
+    /* Print Header (hidden on screen) */
+    .print-only-header {
+      display: none;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1024px) {
+      .brand-descriptor {
+        display: none;
+      }
+
+      .hero-grid,
+      .split-layout,
+      .configurator-header,
+      .configurator-grid,
+      .request-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .spec-sheet {
+        position: static;
+      }
+
+      .cases-strip {
+        grid-template-columns: 1fr;
+      }
+
+      .case-item + .case-item {
+        border-left: none;
+        border-top: 1px solid var(--hairline);
+      }
+    }
+
+    @media (max-width: 720px) {
+      .header-inner {
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .nav-bar {
+        width: 100%;
+        justify-content: space-between;
+        gap: 12px;
+        border-top: 1px solid var(--hairline);
+        padding-top: 10px;
+      }
+
+      .nav-links {
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+
+      .deliverable-row {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .scope-list,
+      .scale-grid,
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .scale-option {
+        border-right: none;
+        border-bottom: 1px solid var(--hairline);
+      }
+
+      .scale-option:last-child {
+        border-bottom: none;
+      }
+
+      .module-row {
+        grid-template-columns: 20px minmax(0, 1fr);
+      }
+
+      .module-cost {
+        grid-column: 2;
+        text-align: left;
+        margin-top: 4px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+
+      .btn:active,
+      .portfolio-return:active,
+      .option-card:active {
+        transform: none;
+      }
+    }
+
+    /* Clean A4 Print Stylesheet for Specification Sheet */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 16mm;
+      }
+
+      body {
+        background: #FFFFFF !important;
+        color: #141413 !important;
+        font-size: 11pt;
+      }
+
+      .site-header,
+      .hero-section,
+      #architecture,
+      .configurator-header,
+      .configurator-controls,
+      .request-panel,
+      #standards,
+      .site-footer,
+      .sheet-actions {
+        display: none !important;
+      }
+
+      #configurator {
+        padding: 0 !important;
+        border: none !important;
+      }
+
+      .container {
+        max-width: 100% !important;
+        padding: 0 !important;
+      }
+
+      .configurator-grid {
+        display: block !important;
+      }
+
+      .print-only-header {
+        display: flex !important;
+        justify-content: space-between;
+        align-items: baseline;
+        padding-bottom: 12pt;
+        margin-bottom: 16pt;
+        border-bottom: 1.5pt solid #141413;
+      }
+
+      .spec-sheet {
+        position: static !important;
+        border: 1pt solid #141413 !important;
+        box-shadow: none !important;
+        page-break-inside: avoid;
+      }
+
+      .sheet-head {
+        background-color: #F3F1EC !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
   </style>
 </head>
 <body>
-  <header>
-    <div class="container nav">
-      <div class="logo">
-        <a href="./index.html" style="text-decoration:none;color:var(--primary);font-size:13px;">← Портфолио</a>
-        <span>ApexBuild</span>
-        <span class="pill">B2B Лендинг · Демо</span>
+  <a href="#main-content" class="skip-link">Перейти к основному содержанию</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-group">
+        <a href="#top" class="brand-mark">
+          <span class="brand-square" aria-hidden="true"></span>
+          Вектор-Пром
+        </a>
+        <span class="brand-descriptor">Цифровые системы для производства, опта и логистики</span>
       </div>
-      <nav>
-        <a href="#benefits">Преимущества</a>
-        <a href="#calc">Калькулятор</a>
-        <a href="#contact">Заявка</a>
+
+      <nav class="nav-bar" aria-label="Основная навигация">
+        <ul class="nav-links">
+          <li><a href="#architecture" class="nav-link">Спецификация</a></li>
+          <li><a href="#configurator" class="nav-link">Конфигуратор ТЗ</a></li>
+          <li><a href="#standards" class="nav-link">Стандарты и FAQ</a></li>
+        </ul>
+        <a href="./index.html" class="portfolio-return">Витрина работ</a>
       </nav>
     </div>
   </header>
 
-  <section class="hero">
-    <div class="container hero-grid">
-      <div>
-        <span class="pill">PageSpeed 98/100 · Чистая вёрстка под SEO</span>
-        <h1>Быстрые коммерческие сайты и веб-сервисы для B2B-компаний</h1>
-        <p class="lead">
-          Демонстрационный B2B-лендинг без тяжёлых конструкторов: мгновенная загрузка, чёткая структура под конверсию
-          в заявку, встроенный калькулятор сметы и интеграция с CRM / Telegram.
-        </p>
-        <div class="metrics">
-          <div class="metric"><b>&lt; 0.8 c</b><span>Скорость загрузки LCP</span></div>
-          <div class="metric"><b>100%</b><span>Адаптив под мобильные</span></div>
-          <div class="metric"><b>SEO-ready</b><span>Семантика и мета-теги</span></div>
-        </div>
-      </div>
-
-      <div class="calc-box" id="calc">
-        <h2>Калькулятор стоимости проекта</h2>
-        <div class="field">
-          <label for="projectType">Тип проекта</label>
-          <select id="projectType">
-            <option value="25000|4">B2B-лендинг под ключ (от 25 000 ₽)</option>
-            <option value="55000|8">Корпоративный сайт / каталог (от 55 000 ₽)</option>
-            <option value="95000|14">Кастомная мини-CRM / личный кабинет (от 95 000 ₽)</option>
-          </select>
-        </div>
-        <div class="checks">
-          <label><input type="checkbox" class="opt" data-price="12000" data-days="2" checked /> Интеграция заявок в Telegram + CRM (+12 000 ₽)</label>
-          <label><input type="checkbox" class="opt" data-price="15000" data-days="3" /> AI-ассистент / автоответчик на сайте (+15 000 ₽)</label>
-          <label><input type="checkbox" class="opt" data-price="10000" data-days="2" /> Техническая SEO-оптимизация и цели Метрики (+10 000 ₽)</label>
-        </div>
-        <div class="price-out">
-          <div>
-            <div style="font-size:12px;color:var(--muted);">Ориентировочный бюджет</div>
-            <div class="sum" id="sumOut">37 000 ₽</div>
+  <main id="main-content">
+    <!-- Asymmetric Editorial Opening -->
+    <section id="top" class="hero-section">
+      <div class="container hero-grid">
+        <div>
+          <p class="hero-meta">B2B-инжиниринг · Веб-архитектура · Интеграция с 1С</p>
+          <h1 class="hero-title">Инженерная разработка B2B-порталов, учётных систем и интеграций с 1С</h1>
+          <p class="hero-lead">
+            Проектируем и внедряем рабочие веб-системы для производственных, оптовых и логистических предприятий. Фиксируем архитектуру и сроки в техническом задании до старта, передаём исходный код и документацию в полном объёме.
+          </p>
+          <div class="hero-actions">
+            <a href="#configurator" class="btn btn-primary">Составить спецификацию</a>
+            <a href="#architecture" class="btn btn-secondary">Состав поставки</a>
           </div>
-          <div class="days" id="daysOut">Срок: ~6 дней</div>
         </div>
-        <form id="leadForm">
-          <div class="field"><input type="text" required placeholder="Ваше имя или компания" /></div>
-          <div class="field"><input type="tel" required placeholder="Telegram или телефон для расчёта" /></div>
-          <button class="btn" type="submit">Получить детальную смету</button>
-          <div class="ok-msg" id="okMsg">Заявка принята (демо-режим): в боевом проекте данные мгновенно улетают в вашу CRM и Telegram-бот.</div>
-        </form>
+
+        <aside class="spec-panel" aria-label="Эксплуатационные параметры разработки">
+          <div class="spec-panel-head">
+            <h2 class="spec-panel-title">Инженерные параметры</h2>
+            <span class="spec-panel-code">РЕГЛАМЕНТ ВП-04</span>
+          </div>
+          <table class="spec-table">
+            <tbody>
+              <tr>
+                <th scope="row">Реакция на критический инцидент</th>
+                <td>до 2 часов</td>
+              </tr>
+              <tr>
+                <th scope="row">Целевая доступность (SLA)</th>
+                <td>99,9 %</td>
+              </tr>
+              <tr>
+                <th scope="row">Бюджет загрузки (LCP)</th>
+                <td>&lt; 1,2 с</td>
+              </tr>
+              <tr>
+                <th scope="row">Локализация данных (152-ФЗ)</th>
+                <td>РФ / On-premise</td>
+              </tr>
+              <tr>
+                <th scope="row">Передача исходного кода и прав</th>
+                <td>100 % по договору</td>
+              </tr>
+              <tr>
+                <th scope="row">Запуск первой очереди (MVP)</th>
+                <td>4–10 недель</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="spec-panel-foot">
+            Метрики производительности и состав документации фиксируются в приложении к договору до начала разработки.
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Architectural Case / Specification Section -->
+    <section id="architecture" class="section">
+      <div class="container">
+        <div class="split-layout">
+          <div>
+            <p class="section-label">Архитектура и регламент</p>
+            <h2 class="section-title">Состав инженерной поставки</h2>
+            <p class="section-lead">
+              Не собираем сайты на шаблонах с перегруженными плагинами. Каждый проект строится как поддерживаемая система с понятной моделью данных, тестами и документацией для вашей ИТ-службы.
+            </p>
+          </div>
+
+          <div class="deliverables-list">
+            <article class="deliverable-row">
+              <div>
+                <h3 class="deliverable-name">Архитектура и модель данных</h3>
+                <p class="deliverable-tag">Схема БД · RBAC · OpenAPI</p>
+              </div>
+              <div>
+                <p class="deliverable-desc">
+                  Проектируем нормализованную структуру хранения номенклатуры, прайс-листов, контрагентов и заявок. Закладываем ролевую модель доступа и контракты API до написания кода.
+                </p>
+                <p class="deliverable-output"><span>Результат:</span> утверждённое ТЗ, схема БД и спецификация интерфейсов.</p>
+              </div>
+            </article>
+
+            <article class="deliverable-row">
+              <div>
+                <h3 class="deliverable-name">Интеграционный контур</h3>
+                <p class="deliverable-tag">1С:УТ / ERP · REST · Telegram</p>
+              </div>
+              <div>
+                <p class="deliverable-desc">
+                  Реализуем двусторонний обмен с 1С через CommerceML, OData или HTTP-сервисы. Настраиваем очереди повторной доставки, журналирование расхождений и оперативные уведомления в Telegram.
+                </p>
+                <p class="deliverable-output"><span>Результат:</span> стабильная синхронизация остатков, цен и статусов заказов.</p>
+              </div>
+            </article>
+
+            <article class="deliverable-row">
+              <div>
+                <h3 class="deliverable-name">Производительность и защита</h3>
+                <p class="deliverable-tag">LCP &lt; 1,2 с · Индексы · Аудит</p>
+              </div>
+              <div>
+                <p class="deliverable-desc">
+                  Оптимизируем поиск и фильтрацию на каталогах от 50 000 SKU, исключаем лишние клиентские бандлы. Настраиваем защиту от типовых веб-уязвимостей, аудит действий пользователей и резервное копирование.
+                </p>
+                <p class="deliverable-output"><span>Результат:</span> отчёт нагрузочного тестирования и чек-лист безопасности.</p>
+              </div>
+            </article>
+
+            <article class="deliverable-row">
+              <div>
+                <h3 class="deliverable-name">Документация и эксплуатация</h3>
+                <p class="deliverable-tag">Docker · Git · Инструкции</p>
+              </div>
+              <div>
+                <p class="deliverable-desc">
+                  Передаём чистый репозиторий, сценарии развёртывания, регламент обновлений и краткие инструкции для операторов. Проводим обучение команды и ведём гарантийное сопровождение 30 дней.
+                </p>
+                <p class="deliverable-output"><span>Результат:</span> система готова к автономной эксплуатации без привязки к подрядчику.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- Two Asymmetric Industrial Reference Cases -->
+        <div class="cases-strip" aria-label="Примеры реализованных систем">
+          <article class="case-item">
+            <p class="case-sector">Электротехнический опт · B2B-портал</p>
+            <h3 class="case-title">Портал оптовых закупок с персональными колонками цен</h3>
+            <p class="case-summary">
+              Заменили ручную обработку заявок из Excel на единый портал с поиском по артикулам, проверкой складских остатков по 4 филиалам и автоматической выгрузкой счёта из 1С:Управление торговлей.
+            </p>
+            <div class="case-metrics">
+              <div>
+                <span class="case-metric-val">68 000 SKU</span>
+                <span class="case-metric-key">в индексированном каталоге</span>
+              </div>
+              <div>
+                <span class="case-metric-val">15 мин</span>
+                <span class="case-metric-key">цикл обмена остатками с 1С</span>
+              </div>
+              <div>
+                <span class="case-metric-val">9 недель</span>
+                <span class="case-metric-key">от ТЗ до ввода в эксплуатацию</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="case-item">
+            <p class="case-sector">Региональная логистика · Кастомная CRM</p>
+            <h3 class="case-title">Учётная система заявок, тарификации и контроля SLA</h3>
+            <p class="case-summary">
+              Разработали внутреннюю веб-CRM для диспетчеров и менеджеров по продажам: расчёт ставок, фиксация этапов доставки, автогенерация закрывающих актов и уведомления о просрочках в Telegram.
+            </p>
+            <div class="case-metrics">
+              <div>
+                <span class="case-metric-val">42 сотрудника</span>
+                <span class="case-metric-key">5 ролей с разграничением прав</span>
+              </div>
+              <div>
+                <span class="case-metric-val">0,8 с</span>
+                <span class="case-metric-key">средний отклик реестра заявок</span>
+              </div>
+              <div>
+                <span class="case-metric-val">7 недель</span>
+                <span class="case-metric-key">запуск первой рабочей очереди</span>
+              </div>
+            </div>
+            <a href="./crm.html" class="case-demo-link">Открыть демонстрацию интерфейса CRM</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Technical Scope & Specification Configurator -->
+    <section id="configurator" class="section">
+      <div class="container">
+        <div class="print-only-header">
+          <div>
+            <strong>ВЕКТОР-ПРОМ</strong> · Предварительная техническая спецификация
+          </div>
+          <div class="mono" id="print-date"></div>
+        </div>
+
+        <div class="configurator-header">
+          <div>
+            <p class="section-label">Интерактивный расчёт объёма работ</p>
+            <h2 class="section-title">Конфигуратор технической спецификации</h2>
+          </div>
+          <p class="section-lead">
+            Выберите класс системы, расчётный масштаб и инженерные модули. Справа в реальном времени сформируется состав архитектуры, ориентировочный план по этапам и диапазон бюджета для внутреннего согласования.
+          </p>
+        </div>
+
+        <div class="configurator-grid">
+          <!-- Controls -->
+          <div class="configurator-controls">
+            <!-- 1. Project Scope -->
+            <div class="config-block" role="radiogroup" aria-labelledby="scope-heading">
+              <div class="config-block-head">
+                <h3 id="scope-heading" class="config-block-title">Тип системы</h3>
+                <span class="config-block-hint">Выберите базовый контур</span>
+              </div>
+
+              <div class="scope-list">
+                <label class="option-card is-selected" data-scope-card="corporate">
+                  <input type="radio" name="scope" value="corporate" checked>
+                  <span class="option-top">
+                    <span class="option-title">Корпоративный сайт</span>
+                    <span class="option-indicator" aria-hidden="true"></span>
+                  </span>
+                  <span class="option-desc">Каталог продукции, технические спецификации, калькулятор или формы расчёта, SEO-архитектура.</span>
+                  <span class="option-meta">от 4 нед. · 280–390 тыс. ₽</span>
+                </label>
+
+                <label class="option-card" data-scope-card="portal">
+                  <input type="radio" name="scope" value="portal">
+                  <span class="option-top">
+                    <span class="option-title">B2B-портал с каталогом</span>
+                    <span class="option-indicator" aria-hidden="true"></span>
+                  </span>
+                  <span class="option-desc">Поиск по артикулам, прайс-листы, корзина спецификаций, быстрый заказ и импорт из Excel.</span>
+                  <span class="option-meta">от 7 нед. · 540–720 тыс. ₽</span>
+                </label>
+
+                <label class="option-card" data-scope-card="crm">
+                  <input type="radio" name="scope" value="crm">
+                  <span class="option-top">
+                    <span class="option-title">Кастомная CRM и учёт</span>
+                    <span class="option-indicator" aria-hidden="true"></span>
+                  </span>
+                  <span class="option-desc">Реестр сделок и заявок, ролевая модель, генерация документов, контроль сроков и статусов.</span>
+                  <span class="option-meta">от 8 нед. · 620–840 тыс. ₽</span>
+                </label>
+
+                <label class="option-card" data-scope-card="integration">
+                  <input type="radio" name="scope" value="integration">
+                  <span class="option-top">
+                    <span class="option-title">Интеграция 1С и Telegram</span>
+                    <span class="option-indicator" aria-hidden="true"></span>
+                  </span>
+                  <span class="option-desc">Шлюз обмена данными с 1С, бот согласований и уведомлений, очередь задач и журнал ошибок.</span>
+                  <span class="option-meta">от 3 нед. · 210–310 тыс. ₽</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- 2. Scale -->
+            <div class="config-block" role="radiogroup" aria-labelledby="scale-heading">
+              <div class="config-block-head">
+                <h3 id="scale-heading" class="config-block-title">Масштаб данных и пользователей</h3>
+                <span class="config-block-hint">Влияет на архитектуру БД и права</span>
+              </div>
+
+              <div class="scale-grid">
+                <label class="scale-option is-selected" data-scale-option="base">
+                  <input type="radio" name="scale" value="base" checked>
+                  <span class="scale-name">Базовый</span>
+                  <span class="scale-detail">до 5 000 позиций, до 3 ролей доступа</span>
+                </label>
+
+                <label class="scale-option" data-scale-option="medium">
+                  <input type="radio" name="scale" value="medium">
+                  <span class="scale-name">Средний</span>
+                  <span class="scale-detail">до 50 000 позиций, до 8 ролей, филиалы</span>
+                </label>
+
+                <label class="scale-option" data-scale-option="enterprise">
+                  <input type="radio" name="scale" value="enterprise">
+                  <span class="scale-name">Крупный</span>
+                  <span class="scale-detail">от 50 000 позиций, матрица прав и высокая нагрузка</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- 3. Engineering Modules -->
+            <div class="config-block" role="group" aria-labelledby="modules-heading">
+              <div class="config-block-head">
+                <h3 id="modules-heading" class="config-block-title">Инженерные модули</h3>
+                <span class="config-block-hint">Подключаются по необходимости</span>
+              </div>
+
+              <div class="modules-list">
+                <label class="module-row is-selected" data-module-row="erp">
+                  <input type="checkbox" name="modules" value="erp" checked>
+                  <span class="module-box" aria-hidden="true"></span>
+                  <span>
+                    <span class="module-title">Интеграция с 1С / внешним API</span>
+                    <span class="module-desc">Двусторонний обмен номенклатурой, ценами, остатками и статусами заказов (CommerceML, OData, HTTP).</span>
+                  </span>
+                  <span class="module-cost">+2 нед. · 140–190 тыс. ₽</span>
+                </label>
+
+                <label class="module-row" data-module-row="cabinet">
+                  <input type="checkbox" name="modules" value="cabinet">
+                  <span class="module-box" aria-hidden="true"></span>
+                  <span>
+                    <span class="module-title">Личный кабинет контрагента</span>
+                    <span class="module-desc">Индивидуальные прайс-листы, история отгрузок, повтор заказа в один клик, акты сверки и счета.</span>
+                  </span>
+                  <span class="module-cost">+2 нед. · 150–210 тыс. ₽</span>
+                </label>
+
+                <label class="module-row" data-module-row="analytics">
+                  <input type="checkbox" name="modules" value="analytics">
+                  <span class="module-box" aria-hidden="true"></span>
+                  <span>
+                    <span class="module-title">Аналитика и отчётность</span>
+                    <span class="module-desc">Сводные панели по заявкам и загрузке, контроль соблюдения SLA, выгрузка отчётов в Excel и CSV.</span>
+                  </span>
+                  <span class="module-cost">+1,5 нед. · 110–150 тыс. ₽</span>
+                </label>
+
+                <label class="module-row" data-module-row="sla">
+                  <input type="checkbox" name="modules" value="sla">
+                  <span class="module-box" aria-hidden="true"></span>
+                  <span>
+                    <span class="module-title">Нагрузочное тестирование и SLA</span>
+                    <span class="module-desc">Стресс-тестирование БД и API, настройка мониторинга, алертов и регламента резервного восстановления.</span>
+                  </span>
+                  <span class="module-cost">+1 нед. · 85–120 тыс. ₽</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Itemized Specification Sheet -->
+          <aside class="spec-sheet" id="spec-sheet" aria-live="polite">
+            <div class="sheet-head">
+              <h3 class="sheet-title">Спецификация проекта</h3>
+              <span class="sheet-doc-id" id="sheet-doc-id">ВП-2026 / CORP-B</span>
+            </div>
+
+            <div class="sheet-body">
+              <div class="sheet-summary-line">
+                <span class="sheet-summary-label">Контур и масштаб</span>
+                <span class="sheet-summary-value" id="sheet-scope-label">Корпоративный сайт · Базовый</span>
+              </div>
+
+              <p class="sheet-subtitle">Архитектурный состав</p>
+              <ul class="sheet-components" id="sheet-components"></ul>
+
+              <p class="sheet-subtitle">Ориентировочный план этапов</p>
+              <table class="stages-table">
+                <tbody>
+                  <tr>
+                    <th scope="row">Аудит, ТЗ и проектирование БД</th>
+                    <td id="stage-design">1,0 нед.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Разработка ядра и интерфейсов</th>
+                    <td id="stage-dev">3,5 нед.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Тестирование, деплой и документация</th>
+                    <td id="stage-qa">1,5 нед.</td>
+                  </tr>
+                  <tr class="stage-total">
+                    <th scope="row">Итого расчётный срок</th>
+                    <td id="stage-total">6,0 нед.</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <div class="budget-box">
+                <p class="budget-label">Ориентировочный диапазон бюджета</p>
+                <p class="budget-value" id="sheet-budget">420 000 — 580 000 ₽</p>
+                <p class="budget-disclaimer">
+                  Предварительная оценка до аудита ТЗ и обследования существующей инфраструктуры. Точная смета фиксируется после проектирования.
+                </p>
+              </div>
+            </div>
+
+            <div class="sheet-actions">
+              <a href="#request-form-block" class="btn btn-primary">Запросить аудит и точный расчёт</a>
+              <button type="button" class="btn btn-secondary" id="print-spec-btn">Распечатать спецификацию</button>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Technical Request Form -->
+        <div class="request-panel" id="request-form-block">
+          <div class="request-grid">
+            <div>
+              <p class="section-label">Передача вводных</p>
+              <h3 class="section-title" style="font-size: clamp(1.375rem, 2.2vw, 1.75rem);">Запрос на технический аудит</h3>
+              <p class="section-lead">
+                Опишите текущие системы учёта и задачу. Инженер изучит вводные, подготовит список уточняющих вопросов и согласует формат предпроектного обследования.
+              </p>
+
+              <div class="request-config-preview" id="form-config-preview">
+                <strong>Прикреплённая конфигурация:</strong>
+                <span id="form-config-text"></span>
+              </div>
+            </div>
+
+            <div>
+              <form id="tech-request-form" class="form-grid" novalidate>
+                <div class="form-field">
+                  <label for="req-company" class="form-label">Компания и отрасль</label>
+                  <input type="text" id="req-company" name="company" class="form-input" placeholder="Например: ООО «СтальПром», металлообработка" required>
+                  <span class="field-error" id="err-company" role="alert"></span>
+                </div>
+
+                <div class="form-field">
+                  <label for="req-role" class="form-label">Должность или подразделение</label>
+                  <input type="text" id="req-role" name="role" class="form-input" placeholder="Например: ИТ-директор или руководитель отдела продаж" required>
+                  <span class="field-error" id="err-role" role="alert"></span>
+                </div>
+
+                <div class="form-field form-field-full">
+                  <label for="req-contact" class="form-label">Канал связи для ответа</label>
+                  <input type="text" id="req-contact" name="contact" class="form-input" placeholder="Корпоративная почта или рабочий аккаунт в мессенджере" required>
+                  <span class="field-error" id="err-contact" role="alert"></span>
+                </div>
+
+                <div class="form-field form-field-full">
+                  <label for="req-notes" class="form-label">Вводные по инфраструктуре <span>(необязательно)</span></label>
+                  <textarea id="req-notes" name="notes" class="form-textarea" placeholder="Конфигурация 1С, объём каталога, желаемый срок запуска, требования службы безопасности"></textarea>
+                </div>
+
+                <div class="form-footer">
+                  <p class="form-note">
+                    Демонстрационная форма: данные проверяются в браузере и не отправляются на внешние серверы.
+                  </p>
+                  <button type="submit" class="btn btn-primary">Сформировать заявку</button>
+                </div>
+              </form>
+
+              <div class="form-confirmation" id="form-confirmation" tabindex="-1">
+                <h4 class="confirmation-title">Заявка сформирована в демонстрационном режиме</h4>
+                <p class="confirmation-text">
+                  В рабочей версии сайта этот запрос с прикреплённой спецификацией автоматически регистрируется в CRM и направляется ведущему архитектору. Ниже показан итоговый пакет данных, подготовленный к передаче.
+                </p>
+                <div class="confirmation-summary" id="confirmation-summary"></div>
+                <button type="button" class="btn btn-quiet" id="reset-form-btn">Изменить данные заявки</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Engineering Standards & FAQ -->
+    <section id="standards" class="section">
+      <div class="container split-layout">
+        <div>
+          <p class="section-label">Регламент и правовые условия</p>
+          <h2 class="section-title">Стандарты работы и ответы на вопросы</h2>
+          <p class="section-lead">
+            Прозрачные условия взаимодействия с юридическими лицами, службами информационной безопасности и внутренними ИТ-отделами.
+          </p>
+          <div class="standards-aside-note">
+            Документооборот: ЭДО (Диадок / СБИС)<br>
+            Развёртывание: Linux / Docker / PostgreSQL<br>
+            Гарантия после запуска: 30 календарных дней
+          </div>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary class="faq-summary">
+              <span>Кому принадлежат исходный код и исключительные права?</span>
+              <span class="faq-toggle" aria-hidden="true"></span>
+            </summary>
+            <p class="faq-answer">
+              Исключительные права на разработанный код, базу данных и документацию полностью переходят заказчику после подписания акта приёмки этапа. Мы передаём Git-репозиторий, миграции и инструкции сборки без скрытых лицензионных ограничений и привязки к закрытым конструкторам.
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-summary">
+              <span>Где размещается система и как соблюдаются требования 152-ФЗ?</span>
+              <span class="faq-toggle" aria-hidden="true"></span>
+            </summary>
+            <p class="faq-answer">
+              Система разворачивается на собственных серверах заказчика (on-premise) либо в аттестованных российских облаках (Selectel, Yandex Cloud, VK Cloud). Хранение и обработка персональных данных локализованы на территории РФ, соединения защищены TLS 1.3, настроено разграничение ролей и журналирование доступа.
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-summary">
+              <span>Как устроена работа по договору и график оплаты?</span>
+              <span class="faq-toggle" aria-hidden="true"></span>
+            </summary>
+            <p class="faq-answer">
+              Работаем с юридическими лицами по договору с поэтапной приёмкой. Обычно проект делится на три контрольных этапа: проектирование и ТЗ, разработка и интеграции, тестирование и ввод в эксплуатацию. Закрывающие акты выставляются по факту сдачи каждого этапа через ЭДО.
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-summary">
+              <span>Как обеспечивается поддержка после ввода в эксплуатацию?</span>
+              <span class="faq-toggle" aria-hidden="true"></span>
+            </summary>
+            <p class="faq-answer">
+              В базовую стоимость каждого проекта включены 30 календарных дней гарантийного устранения выявленных дефектов. По завершении гарантийного периода вы можете либо передать систему на сопровождение своей ИТ-команде по нашей документации, либо заключить договор SLA-поддержки с фиксированным временем реакции.
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-summary">
+              <span>Возможна ли интеграция с доработанной конфигурацией 1С?</span>
+              <span class="faq-toggle" aria-hidden="true"></span>
+            </summary>
+            <p class="faq-answer">
+              Да. На этапе предпроектного обследования мы вместе с вашим специалистом по 1С фиксируем состав сущностей, выбираем протокол обмена (OData, HTTP-сервисы, CommerceML или промежуточная шина) и описываем правила разрешения конфликтов при расхождении остатков или цен.
+            </p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <p class="footer-brand">Вектор-Пром</p>
+        <p class="footer-note">
+          Демонстрационный макет B2B-сайта для портфолио. Наименование компании, кейсы и расчётные коэффициенты в конфигураторе носят иллюстративный характер.
+        </p>
+      </div>
+      <div class="footer-links">
+        <a href="./index.html" class="footer-link">Витрина портфолио</a>
+        <a href="./crm.html" class="footer-link">Демо: кастомная CRM</a>
       </div>
     </div>
-  </section>
-
-  <section class="block" id="benefits">
-    <div class="container">
-      <h2 style="font-size:28px;letter-spacing:-0.02em;">Что получает бизнес на выходе</h2>
-      <div class="cards">
-        <div class="card">
-          <h3>Высокая конверсия в заявку</h3>
-          <p>Логика экранов, интерактивный калькулятор и быстрые формы сокращают путь клиента от захода до контакта.</p>
-        </div>
-        <div class="card">
-          <h3>Интеграция с CRM и Telegram</h3>
-          <p>Заявки не теряются в почте: каждый лид с параметрами расчёта мгновенно попадает в вашу CRM и мессенджер.</p>
-        </div>
-        <div class="card">
-          <h3>Полный контроль над кодом</h3>
-          <p>Никакой привязки к платным конструкторам — чистый код, быстрая работа и лёгкое масштабирование под рост бизнеса.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <footer class="container" id="contact">
-    <div>ApexBuild — интерактивный демо-лендинг из портфолио FlowDev Studio</div>
-    <div><a href="./crm.html" style="color:var(--primary);text-decoration:none;font-weight:600;">Смотреть также: Демо FlowCRM →</a></div>
   </footer>
 
   <script>
-    function recalc() {
-      const [base, baseDays] = document.getElementById('projectType').value.split('|').map(Number);
-      let sum = base, days = baseDays;
-      document.querySelectorAll('.opt:checked').forEach(el => {
-        sum += Number(el.dataset.price);
-        days += Number(el.dataset.days);
+    (function () {
+      'use strict';
+
+      const SCOPES = {
+        corporate: {
+          label: 'Корпоративный сайт',
+          code: 'CORP',
+          baseWeeks: 4,
+          minPrice: 280000,
+          maxPrice: 390000,
+          components: [
+            { name: 'Структура разделов и адаптивная вёрстка', code: 'UI-CORE' },
+            { name: 'Каталог продукции и карточки спецификаций', code: 'CAT-01' },
+            { name: 'Формы заявок, валидация и маршрутизация лидов', code: 'LEAD-01' },
+            { name: 'Техническое SEO, микроразметка и оптимизация LCP', code: 'SEO-PERF' }
+          ]
+        },
+        portal: {
+          label: 'B2B-портал с каталогом',
+          code: 'PORTAL',
+          baseWeeks: 7,
+          minPrice: 540000,
+          maxPrice: 720000,
+          components: [
+            { name: 'Индексированный каталог и поиск по артикулам (SKU)', code: 'CAT-PRO' },
+            { name: 'Управление прайс-листами и импорт Excel / CSV', code: 'PRICE-IO' },
+            { name: 'Корзина спецификаций и формирование счёта-заявки', code: 'ORDER-B2B' },
+            { name: 'Ролевая модель администраторов и менеджеров (RBAC)', code: 'AUTH-RBAC' }
+          ]
+        },
+        crm: {
+          label: 'Кастомная CRM и учёт',
+          code: 'CRM',
+          baseWeeks: 8,
+          minPrice: 620000,
+          maxPrice: 840000,
+          components: [
+            { name: 'Реестр сделок, контрагентов и контроль статусов', code: 'CRM-CORE' },
+            { name: 'Ролевая матрица доступа и журнал аудита действий', code: 'RBAC-LOG' },
+            { name: 'Шаблонизатор договоров, счетов и закрывающих актов', code: 'DOC-GEN' },
+            { name: 'Контроль сроков SLA и внутренние уведомления', code: 'SLA-FLOW' }
+          ]
+        },
+        integration: {
+          label: 'Интеграция 1С и Telegram',
+          code: 'INT-1C',
+          baseWeeks: 3,
+          minPrice: 210000,
+          maxPrice: 310000,
+          components: [
+            { name: 'Шлюз обмена данными с 1С (OData / HTTP-сервисы)', code: 'GATE-1C' },
+            { name: 'Очередь задач с повторной доставкой и идемпотентностью', code: 'QUEUE-01' },
+            { name: 'Telegram-бот согласований и оперативных уведомлений', code: 'TG-BOT' },
+            { name: 'Журнал расхождений и панель состояния синхронизации', code: 'SYNC-MON' }
+          ]
+        }
+      };
+
+      const SCALES = {
+        base: {
+          label: 'Базовый',
+          code: 'B',
+          priceMultiplier: 1.0,
+          extraWeeks: 0,
+          component: null
+        },
+        medium: {
+          label: 'Средний',
+          code: 'M',
+          priceMultiplier: 1.25,
+          extraWeeks: 1.5,
+          component: { name: 'Индексация БД до 50 000 записей и филиальная структура', code: 'SCALE-M' }
+        },
+        enterprise: {
+          label: 'Крупный',
+          code: 'E',
+          priceMultiplier: 1.55,
+          extraWeeks: 3.0,
+          component: { name: 'Партиционирование БД, кэширование и сложная матрица прав', code: 'SCALE-E' }
+        }
+      };
+
+      const MODULES = {
+        erp: {
+          label: 'Интеграция с 1С / внешним API',
+          code: 'API-1C',
+          weeks: 2.0,
+          minPrice: 140000,
+          maxPrice: 190000
+        },
+        cabinet: {
+          label: 'Личный кабинет контрагента',
+          code: 'LK-B2B',
+          weeks: 2.0,
+          minPrice: 150000,
+          maxPrice: 210000
+        },
+        analytics: {
+          label: 'Аналитика и отчётность (Excel / CSV)',
+          code: 'BI-EXP',
+          weeks: 1.5,
+          minPrice: 110000,
+          maxPrice: 150000
+        },
+        sla: {
+          label: 'Нагрузочное тестирование и мониторинг SLA',
+          code: 'QA-LOAD',
+          weeks: 1.0,
+          minPrice: 85000,
+          maxPrice: 120000
+        }
+      };
+
+      const state = {
+        scope: 'corporate',
+        scale: 'base',
+        modules: new Set(['erp'])
+      };
+
+      const elDocId = document.getElementById('sheet-doc-id');
+      const elScopeLabel = document.getElementById('sheet-scope-label');
+      const elComponents = document.getElementById('sheet-components');
+      const elStageDesign = document.getElementById('stage-design');
+      const elStageDev = document.getElementById('stage-dev');
+      const elStageQa = document.getElementById('stage-qa');
+      const elStageTotal = document.getElementById('stage-total');
+      const elBudget = document.getElementById('sheet-budget');
+      const elFormConfigText = document.getElementById('form-config-text');
+      const elPrintDate = document.getElementById('print-date');
+
+      function formatRub(amount) {
+        const rounded = Math.round(amount / 5000) * 5000;
+        return rounded.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0') + '\u00A0₽';
+      }
+
+      function formatWeeks(val) {
+        const rounded = Math.round(val * 2) / 2;
+        return rounded.toFixed(1).replace('.', ',') + '\u00A0нед.';
+      }
+
+      function getSummaryData() {
+        const scope = SCOPES[state.scope];
+        const scale = SCALES[state.scale];
+
+        let totalWeeks = scope.baseWeeks + scale.extraWeeks;
+        let minPrice = scope.minPrice * scale.priceMultiplier;
+        let maxPrice = scope.maxPrice * scale.priceMultiplier;
+
+        const components = scope.components.slice();
+        if (scale.component) {
+          components.push(scale.component);
+        }
+
+        const activeModuleNames = [];
+        state.modules.forEach(function (modKey) {
+          const mod = MODULES[modKey];
+          if (!mod) return;
+          totalWeeks += mod.weeks;
+          minPrice += mod.minPrice;
+          maxPrice += mod.maxPrice;
+          components.push({ name: mod.label, code: mod.code });
+          activeModuleNames.push(mod.label);
+        });
+
+        const designWeeks = Math.max(1.0, Math.round(totalWeeks * 0.18 * 2) / 2);
+        const qaWeeks = Math.max(1.0, Math.round(totalWeeks * 0.22 * 2) / 2);
+        const devWeeks = Math.max(1.0, Math.round((totalWeeks - designWeeks - qaWeeks) * 2) / 2);
+        const sumWeeks = designWeeks + devWeeks + qaWeeks;
+
+        return {
+          docId: 'ВП-2026 / ' + scope.code + '-' + scale.code + (state.modules.size ? '+' + state.modules.size : ''),
+          scopeLabel: scope.label + ' · ' + scale.label,
+          components: components,
+          designWeeks: designWeeks,
+          devWeeks: devWeeks,
+          qaWeeks: qaWeeks,
+          sumWeeks: sumWeeks,
+          budgetRange: formatRub(minPrice) + ' — ' + formatRub(maxPrice),
+          activeModuleNames: activeModuleNames
+        };
+      }
+
+      function renderSpec() {
+        const data = getSummaryData();
+
+        elDocId.textContent = data.docId;
+        elScopeLabel.textContent = data.scopeLabel;
+
+        elComponents.innerHTML = '';
+        data.components.forEach(function (item) {
+          const li = document.createElement('li');
+          const nameSpan = document.createElement('span');
+          nameSpan.textContent = item.name;
+          const codeSpan = document.createElement('span');
+          codeSpan.className = 'comp-code';
+          codeSpan.textContent = item.code;
+          li.appendChild(nameSpan);
+          li.appendChild(codeSpan);
+          elComponents.appendChild(li);
+        });
+
+        elStageDesign.textContent = formatWeeks(data.designWeeks);
+        elStageDev.textContent = formatWeeks(data.devWeeks);
+        elStageQa.textContent = formatWeeks(data.qaWeeks);
+        elStageTotal.textContent = formatWeeks(data.sumWeeks);
+        elBudget.textContent = data.budgetRange;
+
+        const modSummary = data.activeModuleNames.length
+          ? 'Модули: ' + data.activeModuleNames.join(', ')
+          : 'Модули: базовый состав без доп. опций';
+
+        elFormConfigText.textContent =
+          data.docId + ' · ' + data.scopeLabel + ' · ' + formatWeeks(data.sumWeeks) + ' · ' + data.budgetRange + '. ' + modSummary + '.';
+      }
+
+      // Bind Scope Radios
+      document.querySelectorAll('input[name="scope"]').forEach(function (input) {
+        input.addEventListener('change', function () {
+          state.scope = input.value;
+          document.querySelectorAll('[data-scope-card]').forEach(function (card) {
+            card.classList.toggle('is-selected', card.getAttribute('data-scope-card') === state.scope);
+          });
+          renderSpec();
+        });
       });
-      document.getElementById('sumOut').textContent = new Intl.NumberFormat('ru-RU').format(sum) + ' ₽';
-      document.getElementById('daysOut').textContent = `Срок: ~${days} дн.`;
-    }
-    document.getElementById('projectType').addEventListener('change', recalc);
-    document.querySelectorAll('.opt').forEach(el => el.addEventListener('change', recalc));
-    document.getElementById('leadForm').addEventListener('submit', e => {
-      e.preventDefault();
-      document.getElementById('okMsg').style.display = 'block';
-    });
-    recalc();
+
+      // Bind Scale Radios
+      document.querySelectorAll('input[name="scale"]').forEach(function (input) {
+        input.addEventListener('change', function () {
+          state.scale = input.value;
+          document.querySelectorAll('[data-scale-option]').forEach(function (opt) {
+            opt.classList.toggle('is-selected', opt.getAttribute('data-scale-option') === state.scale);
+          });
+          renderSpec();
+        });
+      });
+
+      // Bind Module Checkboxes
+      document.querySelectorAll('input[name="modules"]').forEach(function (input) {
+        input.addEventListener('change', function () {
+          if (input.checked) {
+            state.modules.add(input.value);
+          } else {
+            state.modules.delete(input.value);
+          }
+          const row = document.querySelector('[data-module-row="' + input.value + '"]');
+          if (row) {
+            row.classList.toggle('is-selected', input.checked);
+          }
+          renderSpec();
+        });
+      });
+
+      // Print Button
+      const printBtn = document.getElementById('print-spec-btn');
+      if (printBtn) {
+        printBtn.addEventListener('click', function () {
+          const now = new Date();
+          elPrintDate.textContent = 'Дата расчёта: ' + now.toLocaleDateString('ru-RU');
+          window.print();
+        });
+      }
+
+      // Client-side Form Validation & Honest Demo Confirmation
+      const form = document.getElementById('tech-request-form');
+      const confirmation = document.getElementById('form-confirmation');
+      const confirmationSummary = document.getElementById('confirmation-summary');
+      const resetFormBtn = document.getElementById('reset-form-btn');
+
+      const fields = {
+        company: {
+          input: document.getElementById('req-company'),
+          error: document.getElementById('err-company'),
+          validate: function (val) {
+            if (val.trim().length < 2) return 'Укажите название компании и отрасль.';
+            return '';
+          }
+        },
+        role: {
+          input: document.getElementById('req-role'),
+          error: document.getElementById('err-role'),
+          validate: function (val) {
+            if (val.trim().length < 2) return 'Укажите должность или подразделение.';
+            return '';
+          }
+        },
+        contact: {
+          input: document.getElementById('req-contact'),
+          error: document.getElementById('err-contact'),
+          validate: function (val) {
+            const trimmed = val.trim();
+            if (trimmed.length < 4) return 'Укажите рабочий канал связи (не менее 4 символов).';
+            return '';
+          }
+        }
+      };
+
+      function validateField(key) {
+        const f = fields[key];
+        const msg = f.validate(f.input.value);
+        f.error.textContent = msg;
+        f.input.setAttribute('aria-invalid', msg ? 'true' : 'false');
+        return !msg;
+      }
+
+      Object.keys(fields).forEach(function (key) {
+        fields[key].input.addEventListener('blur', function () {
+          validateField(key);
+        });
+        fields[key].input.addEventListener('input', function () {
+          if (fields[key].input.getAttribute('aria-invalid') === 'true') {
+            validateField(key);
+          }
+        });
+      });
+
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        let firstInvalid = null;
+        let allValid = true;
+
+        Object.keys(fields).forEach(function (key) {
+          const ok = validateField(key);
+          if (!ok) {
+            allValid = false;
+            if (!firstInvalid) firstInvalid = fields[key].input;
+          }
+        });
+
+        if (!allValid) {
+          if (firstInvalid) firstInvalid.focus();
+          return;
+        }
+
+        const spec = getSummaryData();
+        const notes = document.getElementById('req-notes').value.trim();
+
+        const summaryLines = [
+          'Спецификация: ' + spec.docId + ' (' + spec.scopeLabel + ')',
+          'Расчётный срок: ' + formatWeeks(spec.sumWeeks) + ' | Ориентир: ' + spec.budgetRange,
+          'Компания: ' + fields.company.input.value.trim(),
+          'Подразделение: ' + fields.role.input.value.trim(),
+          'Канал связи: ' + fields.contact.input.value.trim()
+        ];
+
+        if (notes) {
+          summaryLines.push('Комментарий: ' + notes);
+        }
+
+        confirmationSummary.textContent = summaryLines.join('\n');
+        form.style.display = 'none';
+        confirmation.classList.add('is-visible');
+        confirmation.focus();
+      });
+
+      resetFormBtn.addEventListener('click', function () {
+        confirmation.classList.remove('is-visible');
+        form.style.display = 'grid';
+        fields.company.input.focus();
+      });
+
+      // Initial render
+      renderSpec();
+    })();
   </script>
 </body>
 </html>
-

@@ -1,256 +1,3604 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FlowCRM — Интерактивное демо кастомной CRM-системы</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Меридиан CRM — Управление B2B-продажами</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0c101b; --panel: #131a2b; --card: #1a2338; --border: rgba(255,255,255,0.08);
-      --text: #f1f5f9; --muted: #94a3b8; --blue: #4f8cff; --green: #22c55e; --amber: #f59e0b; --purple: #a855f7;
+      --bg-canvas: #F7F7F5;
+      --bg-surface: #FFFFFF;
+      --bg-hover: #F3F3EF;
+      --bg-subtle: #F0F0EC;
+      --border-hairline: #E5E5E0;
+      --border-strong: #D1D1CA;
+      --ink-primary: #18181B;
+      --ink-secondary: #6B7280;
+      --ink-muted: #9CA3AF;
+      --accent: #1B4965;
+      --accent-hover: #14374D;
+      --accent-soft: #EBF2F6;
+      --accent-border: #C4D8E4;
+
+      --st-new-bg: #F1F5F9;
+      --st-new-ink: #334155;
+      --st-new-dot: #64748B;
+
+      --st-qual-bg: #FEF9E7;
+      --st-qual-ink: #854D0E;
+      --st-qual-dot: #CA8A04;
+
+      --st-proposal-bg: #EFF6FF;
+      --st-proposal-ink: #1E40AF;
+      --st-proposal-dot: #2563EB;
+
+      --st-work-bg: #F0FDFA;
+      --st-work-ink: #115E59;
+      --st-work-dot: #0D9488;
+
+      --st-won-bg: #ECFDF5;
+      --st-won-ink: #166534;
+      --st-won-dot: #16A34A;
+
+      --danger-bg: #FEF2F2;
+      --danger-ink: #991B1B;
+      --danger-border: #FECACA;
+      --danger-dot: #DC2626;
+
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+      --font-sans: 'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 10px;
+      --shadow-xs: 0 1px 2px rgba(24, 24, 27, 0.04);
+      --shadow-sm: 0 2px 6px rgba(24, 24, 27, 0.05), 0 1px 2px rgba(24, 24, 27, 0.03);
+      --shadow-drawer: -12px 0 36px rgba(24, 24, 27, 0.09);
+      --shadow-modal: 0 20px 50px rgba(24, 24, 27, 0.14), 0 2px 8px rgba(24, 24, 27, 0.05);
+      --sidebar-w: 232px;
+      --topbar-h: 56px;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
-    .topbar {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
-      padding: 16px 24px; background: var(--panel); border-bottom: 1px solid var(--border);
+
+    *, *::before, *::after {
+      box-sizing: border-box;
     }
-    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 18px; }
-    .demo-pill { font-size: 11px; background: rgba(79,140,255,0.18); color: #9ec0ff; padding: 4px 10px; border-radius: 999px; font-weight: 600; }
-    .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    input, select, textarea {
-      background: var(--bg); border: 1px solid var(--border); color: var(--text);
-      padding: 9px 12px; border-radius: 10px; font-family: inherit; font-size: 13px;
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
     button {
-      cursor: pointer; border: none; border-radius: 10px; padding: 9px 14px;
-      font-family: inherit; font-weight: 600; font-size: 13px; transition: opacity 0.15s;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
     }
-    button:hover { opacity: 0.9; }
-    .btn-primary { background: var(--blue); color: #fff; }
-    .btn-ghost { background: var(--card); color: var(--text); border: 1px solid var(--border); }
-    .wrap { max-width: 1360px; margin: 0 auto; padding: 20px 24px 40px; }
-    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 22px; }
-    .kpi { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
-    .kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
-    .kpi-val { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
-    .board { display: grid; grid-template-columns: repeat(4, minmax(260px, 1fr)); gap: 16px; overflow-x: auto; padding-bottom: 8px; }
-    .col { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 14px; min-height: 460px; }
-    .col-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
-    .col-title { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-    .col-sum { font-size: 12px; color: var(--muted); font-weight: 600; }
-    .dot { width: 9px; height: 9px; border-radius: 50%; }
-    .deal {
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 13px;
-      margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px;
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
     }
-    .deal-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .deal-name { font-weight: 700; font-size: 14px; }
-    .deal-amount { font-weight: 800; font-size: 13px; color: #86efac; white-space: nowrap; }
-    .deal-meta { font-size: 12px; color: var(--muted); }
-    .deal-note { font-size: 12px; color: #cbd5e1; background: rgba(0,0,0,0.22); padding: 7px 9px; border-radius: 8px; }
-    .deal-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 2px; }
-    .deal-foot select { padding: 5px 8px; font-size: 12px; flex: 1; }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* App Shell */
+    .app-shell {
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      z-index: 30;
+    }
+
+    .sidebar-header {
+      height: var(--topbar-h);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+      color: var(--ink-primary);
+    }
+
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-weight: 600;
+      font-size: 14px;
+      letter-spacing: -0.015em;
+    }
+
+    .brand-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      background: var(--bg-subtle);
+      padding: 1px 5px;
+      border-radius: 4px;
+      letter-spacing: 0.02em;
+    }
+
+    .sidebar-search-btn {
+      margin: 12px 12px 6px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-canvas);
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), transform 120ms var(--ease-out);
+    }
+
+    .sidebar-search-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+      color: var(--ink-primary);
+    }
+
+    .sidebar-search-btn:active {
+      transform: scale(0.98);
+    }
+
+    .sidebar-search-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .kbd {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-secondary);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 4px;
+      padding: 1px 5px;
+      line-height: 1.3;
+    }
+
+    .sidebar-nav {
+      padding: 8px 10px;
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-section-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 8px 8px 4px;
+    }
+
+    .nav-item {
+      height: 34px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--ink-secondary);
+      font-weight: 500;
+      font-size: 13px;
+      transition: background-color 130ms var(--ease-out), color 130ms var(--ease-out), transform 120ms var(--ease-out);
+    }
+
+    .nav-item:hover {
+      background: var(--bg-hover);
+      color: var(--ink-primary);
+    }
+
+    .nav-item:active {
+      transform: scale(0.98);
+    }
+
+    .nav-item.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .nav-item-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .nav-count {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-secondary);
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--bg-subtle);
+    }
+
+    .nav-item.active .nav-count {
+      background: rgba(27, 73, 101, 0.12);
+      color: var(--accent);
+    }
+
+    .sidebar-footer {
+      padding: 12px;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sidebar-footer-btn {
+      height: 32px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out), border-color 140ms var(--ease-out), transform 120ms var(--ease-out);
+    }
+
+    .sidebar-footer-btn:hover {
+      background: var(--bg-hover);
+      color: var(--ink-primary);
+      border-color: var(--border-strong);
+    }
+
+    .sidebar-footer-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Main Workspace */
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Top Bar */
+    .topbar {
+      height: var(--topbar-h);
+      flex-shrink: 0;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-primary);
+      background: var(--bg-surface);
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 9px;
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      height: 32px;
+      width: 210px;
+      padding: 0 10px 0 30px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-canvas);
+      font-size: 12.5px;
+      color: var(--ink-primary);
+      transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out);
+    }
+
+    .search-input::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .search-input:focus {
+      background: var(--bg-surface);
+      border-color: var(--accent);
+      outline: none;
+    }
+
+    .select-control {
+      height: 32px;
+      padding: 0 26px 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background-color: var(--bg-surface);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+      appearance: none;
+      font-size: 12.5px;
+      color: var(--ink-primary);
+      cursor: pointer;
+      transition: border-color 140ms var(--ease-out), background-color 140ms var(--ease-out);
+    }
+
+    .select-control:hover {
+      border-color: var(--border-strong);
+      background-color: var(--bg-hover);
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      padding: 2px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .seg-btn {
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out), transform 120ms var(--ease-out);
+    }
+
+    .seg-btn:hover {
+      color: var(--ink-primary);
+    }
+
+    .seg-btn:active {
+      transform: scale(0.97);
+    }
+
+    .seg-btn.active {
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .btn {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), color 140ms var(--ease-out), transform 120ms var(--ease-out);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #FFFFFF;
+      border: 1px solid var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn-danger {
+      background: var(--bg-surface);
+      color: var(--danger-ink);
+      border: 1px solid var(--danger-border);
+    }
+
+    .btn-danger:hover {
+      background: var(--danger-bg);
+    }
+
+    .btn-sm {
+      height: 28px;
+      padding: 0 10px;
+      font-size: 12px;
+    }
+
+    /* KPI Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-hairline);
+      flex-shrink: 0;
+    }
+
+    .kpi-cell {
+      padding: 12px 20px;
+      border-right: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .kpi-cell:last-child {
+      border-right: none;
+    }
+
+    .kpi-label {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .kpi-value {
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-value.accent {
+      color: var(--accent);
+    }
+
+    .kpi-value.won {
+      color: var(--st-won-ink);
+    }
+
+    .kpi-sub {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Workspace Content */
+    .content-scroll {
+      flex: 1;
+      overflow: auto;
+      padding: 16px 20px 24px;
+    }
+
+    /* Kanban Board */
+    .kanban-board {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(252px, 1fr));
+      gap: 12px;
+      align-items: start;
+      min-height: calc(100% - 8px);
+    }
+
+    .kanban-col {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-direction: column;
+      min-height: 460px;
+      transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out);
+    }
+
+    .kanban-col.drag-over {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .kanban-col-head {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      border-radius: var(--radius-md) var(--radius-md) 0 0;
+    }
+
+    .kanban-col-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 3px;
+    }
+
+    .kanban-col-name {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+      font-size: 12.5px;
+      color: var(--ink-primary);
+    }
+
+    .stage-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .kanban-col-count {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-secondary);
+      background: var(--bg-subtle);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kanban-col-sum {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kanban-cards {
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .deal-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      cursor: grab;
+      box-shadow: var(--shadow-xs);
+      transition: border-color 140ms var(--ease-out), box-shadow 140ms var(--ease-out), transform 120ms var(--ease-out), opacity 140ms var(--ease-out);
+    }
+
+    .deal-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .deal-card:active {
+      cursor: grabbing;
+      transform: scale(0.985);
+    }
+
+    .deal-card.dragging {
+      opacity: 0.45;
+    }
+
+    .deal-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+
+    .deal-id {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-muted);
+    }
+
+    .deal-prob {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-secondary);
+      background: var(--bg-subtle);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .deal-title {
+      font-weight: 600;
+      font-size: 13px;
+      line-height: 1.35;
+      color: var(--ink-primary);
+      margin-bottom: 3px;
+    }
+
+    .deal-company {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      margin-bottom: 9px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .deal-amount {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 8px;
+    }
+
+    .deal-meta {
+      padding-top: 8px;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+    }
+
+    .deal-manager {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .avatar-xs {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 9.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .deal-date {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .deal-date.overdue {
+      color: var(--danger-ink);
+      font-weight: 500;
+    }
+
+    .kanban-empty {
+      padding: 20px 12px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--ink-muted);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+    }
+
+    /* Data Tables (Deals Table, Clients, Analytics) */
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      margin: 0;
+    }
+
+    .panel-sub {
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    table.data-table th {
+      padding: 9px 14px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      background: var(--bg-canvas);
+      border-bottom: 1px solid var(--border-hairline);
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    table.data-table th.sortable {
+      cursor: pointer;
+      transition: color 130ms var(--ease-out);
+    }
+
+    table.data-table th.sortable:hover {
+      color: var(--ink-primary);
+    }
+
+    table.data-table th.num,
+    table.data-table td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    table.data-table td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-hairline);
+      font-size: 13px;
+      color: var(--ink-primary);
+      vertical-align: middle;
+    }
+
+    table.data-table tbody tr {
+      transition: background-color 120ms var(--ease-out);
+    }
+
+    table.data-table tbody tr.clickable {
+      cursor: pointer;
+    }
+
+    table.data-table tbody tr:hover {
+      background: var(--bg-hover);
+    }
+
+    table.data-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .stage-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .sort-ind {
+      display: inline-block;
+      margin-left: 4px;
+      font-size: 10px;
+      color: var(--accent);
+    }
+
+    /* Tasks View */
+    .tasks-layout {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .task-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-hairline);
+      transition: background-color 120ms var(--ease-out);
+    }
+
+    .task-row:hover {
+      background: var(--bg-hover);
+    }
+
+    .task-row:last-child {
+      border-bottom: none;
+    }
+
+    .task-row.done .task-title {
+      text-decoration: line-through;
+      color: var(--ink-muted);
+    }
+
+    .task-check {
+      width: 17px;
+      height: 17px;
+      margin-top: 2px;
+      border-radius: 4px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #FFFFFF;
+      transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), transform 120ms var(--ease-out);
+    }
+
+    .task-check:active {
+      transform: scale(0.92);
+    }
+
+    .task-check.checked {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .task-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .task-title {
+      font-weight: 500;
+      font-size: 13px;
+      color: var(--ink-primary);
+      margin-bottom: 4px;
+    }
+
+    .task-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .task-deal-link {
+      color: var(--accent);
+      font-weight: 500;
+      text-decoration: none;
+    }
+
+    .task-deal-link:hover {
+      text-decoration: underline;
+    }
+
+    .task-type-chip {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+    }
+
+    .task-due {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .task-due.overdue {
+      color: var(--danger-ink);
+      font-weight: 500;
+    }
+
+    .task-due.today {
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .task-delete-btn {
+      color: var(--ink-muted);
+      padding: 4px;
+      border-radius: 4px;
+      opacity: 0.6;
+      transition: color 130ms var(--ease-out), opacity 130ms var(--ease-out);
+    }
+
+    .task-delete-btn:hover {
+      color: var(--danger-ink);
+      opacity: 1;
+    }
+
+    /* Analytics View */
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .chart-box {
+      padding: 16px;
+    }
+
+    .funnel-list {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .funnel-row-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      margin-bottom: 5px;
+    }
+
+    .funnel-bar-track {
+      height: 8px;
+      background: var(--bg-subtle);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .funnel-bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 320ms var(--ease-out);
+    }
+
+    /* Forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-label {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+
+    .form-input,
+    .form-select,
+    .form-textarea {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      font-size: 13px;
+      color: var(--ink-primary);
+      transition: border-color 140ms var(--ease-out);
+    }
+
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus {
+      border-color: var(--accent);
+      outline: none;
+    }
+
+    .form-textarea {
+      resize: vertical;
+      min-height: 68px;
+    }
+
+    /* Slide-over Deal Inspector Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 24, 27, 0.24);
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms var(--ease-out);
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 520px;
+      max-width: 100vw;
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-drawer);
+      z-index: 65;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 280ms var(--ease-drawer);
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-head {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 20px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .drawer-section {
+      border-top: 1px solid var(--border-hairline);
+      padding-top: 16px;
+    }
+
+    .drawer-section-title {
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-secondary);
+      margin: 0 0 10px;
+    }
+
+    .drawer-foot {
+      padding: 12px 20px;
+      border-top: 1px solid var(--border-hairline);
+      background: var(--bg-canvas);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .range-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+    }
+
+    /* Timeline */
+    .timeline-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .timeline-item {
+      padding: 10px 12px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+    }
+
+    .timeline-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      margin-bottom: 4px;
+    }
+
+    .timeline-text {
+      font-size: 12.5px;
+      color: var(--ink-primary);
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+
+    /* Modals (New Deal + Commercial Proposal) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 24, 27, 0.3);
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 160ms var(--ease-out);
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 540px;
+      max-width: 100%;
+      max-height: 90vh;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-modal);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateY(6px) scale(0.985);
+      transition: transform 180ms var(--ease-out);
+    }
+
+    .modal-backdrop.open .modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-card.proposal-modal {
+      width: 720px;
+    }
+
+    .modal-head {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+    }
+
+    .modal-foot {
+      padding: 12px 20px;
+      border-top: 1px solid var(--border-hairline);
+      background: var(--bg-canvas);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* Proposal Preview Document */
+    .proposal-doc {
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      padding: 28px 32px;
+      color: var(--ink-primary);
+    }
+
+    .proposal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding-bottom: 16px;
+      border-bottom: 2px solid var(--accent);
+      margin-bottom: 20px;
+      gap: 16px;
+    }
+
+    .proposal-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+    }
+
+    .proposal-table th,
+    .proposal-table td {
+      padding: 8px 10px;
+      border: 1px solid var(--border-hairline);
+      font-size: 12.5px;
+    }
+
+    .proposal-table th {
+      background: var(--bg-canvas);
+      font-weight: 600;
+      text-align: left;
+    }
+
+    /* Command Palette (0ms instant open — Emil Kowalski) */
+    .cmd-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 24, 27, 0.28);
+      z-index: 100;
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 12vh;
+    }
+
+    .cmd-backdrop.open {
+      display: flex;
+    }
+
+    .cmd-box {
+      width: 560px;
+      max-width: calc(100vw - 32px);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-modal);
+      overflow: hidden;
+    }
+
+    .cmd-input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .cmd-input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-size: 14px;
+      color: var(--ink-primary);
+      outline: none;
+    }
+
+    .cmd-list {
+      max-height: 360px;
+      overflow-y: auto;
+      padding: 6px;
+    }
+
+    .cmd-group-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      padding: 6px 10px 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .cmd-item {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      color: var(--ink-primary);
+      font-size: 13px;
+    }
+
+    .cmd-item.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .cmd-item-sub {
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .cmd-foot {
+      padding: 8px 14px;
+      border-top: 1px solid var(--border-hairline);
+      background: var(--bg-canvas);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
     .toast {
-      position: fixed; bottom: 20px; right: 20px; background: #14532d; border: 1px solid #22c55e;
-      color: #dcfce7; padding: 12px 16px; border-radius: 12px; font-size: 13px; font-weight: 600;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.45); display: none; z-index: 50; max-width: 360px;
+      background: var(--ink-primary);
+      color: #FFFFFF;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: var(--shadow-sm);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
     }
-    .modal-bg {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: none;
-      align-items: center; justify-content: center; z-index: 40; padding: 16px;
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
     }
-    .modal {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
-      padding: 22px; width: 100%; max-width: 440px; display: grid; gap: 12px;
+
+    /* Mobile Sidebar Overlay */
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 24, 27, 0.25);
+      z-index: 25;
     }
-    .modal h3 { font-size: 18px; }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
-    a.back { color: #9ec0ff; text-decoration: none; font-size: 13px; font-weight: 600; }
+
+    .sidebar-overlay.open {
+      display: block;
+    }
+
+    .icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-secondary);
+      transition: background-color 130ms var(--ease-out), color 130ms var(--ease-out);
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-hover);
+      color: var(--ink-primary);
+    }
+
+    .filter-pill-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 8px 12px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      color: var(--accent);
+    }
+
+    /* Responsive */
+    @media (max-width: 1120px) {
+      .kpi-strip {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .kpi-cell {
+        border-bottom: 1px solid var(--border-hairline);
+      }
+      .analytics-grid,
+      .tasks-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        transform: translateX(-100%);
+        transition: transform 240ms var(--ease-drawer);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+      .topbar {
+        height: auto;
+        padding: 10px 14px;
+        flex-wrap: wrap;
+      }
+      .search-input {
+        width: 150px;
+      }
+      .kpi-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .content-scroll {
+        padding: 12px 14px 20px;
+      }
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+
+    /* Print Styles for Commercial Proposal */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #proposalPrintArea, #proposalPrintArea * {
+        visibility: visible;
+      }
+      #proposalPrintArea {
+        position: fixed;
+        inset: 0;
+        border: none;
+        padding: 0;
+        margin: 0;
+        background: #FFFFFF;
+      }
+    }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <a class="back" href="./index.html">← Портфолио</a>
-      <span>FlowCRM</span>
-      <span class="demo-pill">Интерактивное демо</span>
-    </div>
-    <div class="actions">
-      <input id="search" type="search" placeholder="Поиск по клиенту или сделке..." />
-      <select id="sourceFilter">
-        <option value="all">Все источники</option>
-        <option value="Сайт">Сайт</option>
-        <option value="Telegram">Telegram</option>
-        <option value="Авито">Авито</option>
-        <option value="Рекомендация">Рекомендация</option>
-      </select>
-      <button class="btn-ghost" id="exportBtn">Экспорт CSV</button>
-      <button class="btn-primary" id="newDealBtn">+ Новая сделка</button>
-    </div>
-  </header>
+  <div class="app-shell">
+    <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleMobileSidebar(false)"></div>
 
-  <main class="wrap">
-    <section class="kpis">
-      <div class="kpi"><div class="kpi-label">Всего сделок в воронке</div><div class="kpi-val" id="kpiCount">0</div></div>
-      <div class="kpi"><div class="kpi-label">Общий объём воронки</div><div class="kpi-val" id="kpiTotal">0 ₽</div></div>
-      <div class="kpi"><div class="kpi-label">Закрыто (Оплачено)</div><div class="kpi-val" style="color:#4ade80" id="kpiWon">0 ₽</div></div>
-      <div class="kpi"><div class="kpi-label">Конверсия в оплату</div><div class="kpi-val" style="color:#60a5fa" id="kpiConv">0%</div></div>
-    </section>
-
-    <section class="board" id="board"></section>
-  </main>
-
-  <div class="modal-bg" id="modalBg">
-    <form class="modal" id="dealForm">
-      <h3>Добавить новую сделку</h3>
-      <input name="title" required placeholder="Название сделки (напр., Корпоративный сайт)" />
-      <input name="client" required placeholder="Клиент / Компания" />
-      <input name="amount" type="number" min="1000" step="1000" required placeholder="Сумма, ₽ (напр., 65000)" />
-      <select name="source">
-        <option value="Сайт">Источник: Сайт</option>
-        <option value="Telegram">Источник: Telegram</option>
-        <option value="Авито">Источник: Авито</option>
-        <option value="Рекомендация">Источник: Рекомендация</option>
-      </select>
-      <textarea name="note" rows="3" placeholder="Комментарий / детали ТЗ"></textarea>
-      <div class="modal-actions">
-        <button type="button" class="btn-ghost" id="cancelModal">Отмена</button>
-        <button type="submit" class="btn-primary">Создать + Telegram</button>
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Основная навигация">
+      <div class="sidebar-header">
+        <a href="./index.html" class="brand" title="Вернуться в портфолио">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 20V6l8 6 8-6v14"/>
+            </svg>
+          </span>
+          <span class="brand-name">Меридиан</span>
+          <span class="brand-tag">CRM</span>
+        </a>
       </div>
-    </form>
+
+      <button type="button" class="sidebar-search-btn" onclick="openCmdPalette()" aria-label="Открыть быстрый поиск">
+        <span class="sidebar-search-left">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span>Быстрый переход</span>
+        </span>
+        <span class="kbd">Ctrl K</span>
+      </button>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Рабочее пространство</div>
+        <button type="button" class="nav-item active" data-section="deals" onclick="switchSection('deals')">
+          <span class="nav-item-left">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="6" height="18" rx="1"/><rect x="11" y="3" width="5" height="12" rx="1"/><rect x="18" y="3" width="3" height="15" rx="1"/></svg>
+            <span>Сделки</span>
+          </span>
+          <span id="navCountDeals" class="nav-count">0</span>
+        </button>
+
+        <button type="button" class="nav-item" data-section="clients" onclick="switchSection('clients')">
+          <span class="nav-item-left">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01"/><path d="M9 12v.01"/><path d="M9 15v.01"/></svg>
+            <span>Клиенты</span>
+          </span>
+          <span id="navCountClients" class="nav-count">0</span>
+        </button>
+
+        <button type="button" class="nav-item" data-section="tasks" onclick="switchSection('tasks')">
+          <span class="nav-item-left">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span>Задачи</span>
+          </span>
+          <span id="navCountTasks" class="nav-count">0</span>
+        </button>
+
+        <button type="button" class="nav-item" data-section="analytics" onclick="switchSection('analytics')">
+          <span class="nav-item-left">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+            <span>Аналитика</span>
+          </span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" class="sidebar-footer-btn" onclick="resetDemoData()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          <span>Сбросить демо</span>
+        </button>
+        <a href="./index.html" class="sidebar-footer-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+          <span>К каталогу решений</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-area">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="mobile-menu-btn" onclick="toggleMobileSidebar(true)" aria-label="Открыть меню">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <h1 id="pageTitle" class="page-title">Сделки</h1>
+        </div>
+
+        <div class="topbar-controls">
+          <div class="search-box">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="search" id="globalSearch" class="search-input" placeholder="Поиск по сделкам, ИНН..." oninput="onFilterChange()">
+          </div>
+
+          <select id="filterSource" class="select-control" aria-label="Фильтр по источнику" onchange="onFilterChange()">
+            <option value="">Все источники</option>
+          </select>
+
+          <select id="filterManager" class="select-control" aria-label="Фильтр по менеджеру" onchange="onFilterChange()">
+            <option value="">Все менеджеры</option>
+          </select>
+
+          <div id="dealsViewToggle" class="segmented" role="group" aria-label="Вид отображения сделок">
+            <button type="button" class="seg-btn active" data-view="kanban" onclick="setDealsView('kanban')">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="6" height="18" rx="1"/><rect x="11" y="3" width="5" height="12" rx="1"/><rect x="18" y="3" width="3" height="15" rx="1"/></svg>
+              Канбан
+            </button>
+            <button type="button" class="seg-btn" data-view="table" onclick="setDealsView('table')">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+              Таблица
+            </button>
+          </div>
+
+          <button type="button" class="btn btn-secondary" onclick="exportCSV()" title="Скачать CSV (UTF-8)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Экспорт CSV
+          </button>
+
+          <button type="button" class="btn btn-primary" onclick="openNewDealModal()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            Новая сделка
+          </button>
+        </div>
+      </header>
+
+      <!-- Reconciled KPI Strip -->
+      <section id="kpiStrip" class="kpi-strip" aria-label="Ключевые показатели воронки"></section>
+
+      <!-- Dynamic Workspace Container -->
+      <div id="workspace" class="content-scroll"></div>
+    </main>
   </div>
 
-  <div class="toast" id="toast"></div>
+  <!-- Slide-over Deal Inspector Drawer -->
+  <div id="drawerBackdrop" class="drawer-backdrop" onclick="closeDrawer()"></div>
+  <aside id="dealDrawer" class="drawer" aria-label="Карточка сделки" aria-hidden="true">
+    <div class="drawer-head">
+      <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+        <span id="drawerDealId" class="mono" style="font-size:12px;color:var(--ink-secondary);background:var(--bg-subtle);padding:2px 7px;border-radius:4px;">MRD-0000</span>
+        <span id="drawerStageBadge" class="stage-tag"></span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="openProposalModal()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          Сформировать КП
+        </button>
+        <button type="button" class="icon-btn" onclick="closeDrawer()" aria-label="Закрыть панель">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="drawerBody" class="drawer-body"></div>
+
+    <div class="drawer-foot">
+      <div id="drawerDeleteZone">
+        <button type="button" class="btn btn-danger btn-sm" onclick="promptDeleteDeal()">Удалить сделку</button>
+      </div>
+      <button type="button" class="btn btn-primary btn-sm" onclick="saveDrawerEdits()">Сохранить изменения</button>
+    </div>
+  </aside>
+
+  <!-- New Deal Modal -->
+  <div id="newDealModal" class="modal-backdrop" onclick="if(event.target===this) closeNewDealModal()">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="newDealTitle">
+      <div class="modal-head">
+        <h2 id="newDealTitle" class="modal-title">Новая B2B-сделка</h2>
+        <button type="button" class="icon-btn" onclick="closeNewDealModal()" aria-label="Закрыть">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="newDealForm" onsubmit="submitNewDeal(event)">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label class="form-label" for="ndTitle">Название сделки *</label>
+              <input id="ndTitle" class="form-input" required placeholder="Например: Поставка компрессорного оборудования">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="ndCompany">Компания-клиент *</label>
+              <input id="ndCompany" class="form-input" required placeholder="ООО «ПромСнабТех»">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="ndAmount">Сумма сделки (₽) *</label>
+              <input id="ndAmount" type="number" min="1000" step="1000" class="form-input tabular" required placeholder="450000">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="ndStage">Этап воронки</label>
+              <select id="ndStage" class="form-select"></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="ndManager">Ответственный менеджер</label>
+              <select id="ndManager" class="form-select"></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="ndSource">Источник</label>
+              <select id="ndSource" class="form-select"></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="ndNextDate">Дата следующего шага</label>
+              <input id="ndNextDate" type="date" class="form-input tabular">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="ndContact">Контактное лицо</label>
+              <input id="ndContact" class="form-input" placeholder="Иван Петров, Гл. инженер">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="ndInn">ИНН и город</label>
+              <input id="ndInn" class="form-input" placeholder="7701234567, Москва">
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" onclick="closeNewDealModal()">Отмена</button>
+          <button type="submit" class="btn btn-primary">Создать сделку</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Commercial Proposal Modal -->
+  <div id="proposalModal" class="modal-backdrop" onclick="if(event.target===this) closeProposalModal()">
+    <div class="modal-card proposal-modal" role="dialog" aria-modal="true" aria-labelledby="proposalModalTitle">
+      <div class="modal-head">
+        <h2 id="proposalModalTitle" class="modal-title">Коммерческое предложение</h2>
+        <button type="button" class="icon-btn" onclick="closeProposalModal()" aria-label="Закрыть">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="proposalPrintArea" class="proposal-doc"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-secondary" onclick="copyProposalText()">Скопировать текст</button>
+        <button type="button" class="btn btn-primary" onclick="window.print()">Печать / PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Command Palette (0ms instant open) -->
+  <div id="cmdBackdrop" class="cmd-backdrop" onclick="if(event.target===this) closeCmdPalette()">
+    <div class="cmd-box" role="dialog" aria-modal="true" aria-label="Быстрый поиск и команды">
+      <div class="cmd-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ink-secondary)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="cmdInput" class="cmd-input" placeholder="Поиск сделки, компании или команды..." autocomplete="off" oninput="renderCmdList()">
+        <span class="kbd">Esc</span>
+      </div>
+      <div id="cmdList" class="cmd-list"></div>
+      <div class="cmd-foot">
+        <span>Навигация: ↑ ↓ &nbsp; Выбор: Enter</span>
+        <span>Меридиан CRM</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastWrap" class="toast-wrap" aria-live="polite"></div>
 
   <script>
-    const STAGES = [
-      { id: 'new', name: 'Новые заявки', color: '#4f8cff' },
-      { id: 'negotiation', name: 'Согласование ТЗ', color: '#f59e0b' },
-      { id: 'progress', name: 'В разработке', color: '#a855f7' },
-      { id: 'won', name: 'Оплачено / Сдано', color: '#22c55e' }
-    ];
+    (function () {
+      'use strict';
 
-    const DEFAULT_DEALS = [
-      { id: 1, title: 'B2B-портал и каталог', client: 'ООО «ПромТех»', amount: 120000, stage: 'new', source: 'Сайт', note: 'Нужен каталог на 4 000 SKU и личный кабинет оптовика.' },
-      { id: 2, title: 'Интеграция WB + Telegram бот', client: 'ИП Смирнов А.', amount: 45000, stage: 'negotiation', source: 'Telegram', note: 'Оповещения об остатках и ежедневная сводка продаж.' },
-      { id: 3, title: 'Мини-CRM для сети студий', client: 'Studio Line', amount: 95000, stage: 'progress', source: 'Рекомендация', note: 'Канбан, учёт мастеров, напоминания клиентам.' },
-      { id: 4, title: 'Парсер цен конкурентов', client: 'AutoParts72', amount: 35000, stage: 'won', source: 'Авито', note: 'Скрипт на Python + выгрузка в Google Таблицы по расписанию.' },
-      { id: 5, title: 'Редизайн сайта услуг + SEO', client: 'Клиника «Атлант»', amount: 75000, stage: 'won', source: 'Сайт', note: 'PageSpeed 96, запись через виджет, цели Метрики.' }
-    ];
+      const STORAGE_KEY = 'meridian_crm_state_v2';
 
-    let deals = JSON.parse(localStorage.getItem('flowcrm_deals_v1') || 'null') || DEFAULT_DEALS;
+      const STAGES = [
+        { id: 'new',      label: 'Новый лид',     prob: 20,  bg: 'var(--st-new-bg)',      ink: 'var(--st-new-ink)',      dot: 'var(--st-new-dot)' },
+        { id: 'qual',     label: 'Квалификация',  prob: 40,  bg: 'var(--st-qual-bg)',     ink: 'var(--st-qual-ink)',     dot: 'var(--st-qual-dot)' },
+        { id: 'proposal', label: 'КП и договор',  prob: 65,  bg: 'var(--st-proposal-bg)', ink: 'var(--st-proposal-ink)', dot: 'var(--st-proposal-dot)' },
+        { id: 'work',     label: 'В работе',      prob: 85,  bg: 'var(--st-work-bg)',     ink: 'var(--st-work-ink)',     dot: 'var(--st-work-dot)' },
+        { id: 'won',      label: 'Оплачено',      prob: 100, bg: 'var(--st-won-bg)',      ink: 'var(--st-won-ink)',      dot: 'var(--st-won-dot)' }
+      ];
 
-    const fmt = n => new Intl.NumberFormat('ru-RU').format(n) + ' ₽';
-    function notify(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg; t.style.display = 'block';
-      clearTimeout(window._t); window._t = setTimeout(() => t.style.display = 'none', 3200);
-    }
-    function save() { localStorage.setItem('flowcrm_deals_v1', JSON.stringify(deals)); }
+      const STAGE_MAP = Object.fromEntries(STAGES.map(s => [s.id, s]));
 
-    function render() {
-      const q = document.getElementById('search').value.trim().toLowerCase();
-      const src = document.getElementById('sourceFilter').value;
-      const filtered = deals.filter(d =>
-        (src === 'all' || d.source === src) &&
-        (!q || (d.title + ' ' + d.client + ' ' + d.note).toLowerCase().includes(q))
-      );
+      const MANAGERS = ['А. Соколов', 'Е. Морозова', 'Д. Волков'];
+      const SOURCES = ['Входящий сайт', 'Тендерная площадка', 'Рекомендация', 'Выставка', 'Холодный поиск'];
 
-      const total = filtered.reduce((s, d) => s + Number(d.amount), 0);
-      const wonDeals = filtered.filter(d => d.stage === 'won');
-      const wonSum = wonDeals.reduce((s, d) => s + Number(d.amount), 0);
-      document.getElementById('kpiCount').textContent = filtered.length;
-      document.getElementById('kpiTotal').textContent = fmt(total);
-      document.getElementById('kpiWon').textContent = fmt(wonSum);
-      document.getElementById('kpiConv').textContent = filtered.length ? Math.round((wonDeals.length / filtered.length) * 100) + '%' : '0%';
+      function isoDateOffset(days) {
+        const d = new Date();
+        d.setDate(d.getDate() + days);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
 
-      const board = document.getElementById('board');
-      board.innerHTML = '';
-      STAGES.forEach(st => {
-        const items = filtered.filter(d => d.stage === st.id);
-        const colSum = items.reduce((s, d) => s + Number(d.amount), 0);
-        const col = document.createElement('div');
-        col.className = 'col';
-        col.innerHTML = `
-          <div class="col-head">
-            <div class="col-title"><span class="dot" style="background:${st.color}"></span>${st.name} (${items.length})</div>
-            <div class="col-sum">${fmt(colSum)}</div>
+      function createSeedData() {
+        const deals = [
+          {
+            id: 'MRD-1042',
+            title: 'Поставка линии лазерной резки ЧПУ',
+            company: 'ООО «СеверСтальПром»',
+            inn: '7714089231',
+            city: 'Москва',
+            contact: 'Виктор Громов',
+            contactRole: 'Главный инженер',
+            phone: '+7 (495) 000-14-20',
+            email: 'gromov@severstalprom.example',
+            amount: 1450000,
+            stage: 'proposal',
+            probability: 70,
+            manager: 'А. Соколов',
+            source: 'Тендерная площадка',
+            nextAction: 'Согласовать график поставки и предоплату 50%',
+            nextDate: isoDateOffset(0),
+            createdAt: isoDateOffset(-14),
+            timeline: [
+              { id: 't1', type: 'КП', date: 'Вчера, 16:40', author: 'А. Соколов', text: 'Направлена финальная редакция КП №1042-2 с учетом пусконаладки.' },
+              { id: 't2', type: 'Звонок', date: '3 дня назад, 11:15', author: 'А. Соколов', text: 'Технический отдел подтвердил спецификацию по мощности 3 кВт.' }
+            ]
+          },
+          {
+            id: 'MRD-1043',
+            title: 'Автоматизация складского учета WMS',
+            company: 'ООО «ВолгаЛогистик»',
+            inn: '5260412890',
+            city: 'Нижний Новгород',
+            contact: 'Ольга Савина',
+            contactRole: 'Директор по логистике',
+            phone: '+7 (831) 000-22-91',
+            email: 'savina@volgalogistic.example',
+            amount: 680000,
+            stage: 'work',
+            probability: 85,
+            manager: 'Е. Морозова',
+            source: 'Рекомендация',
+            nextAction: 'Подписать акт приемки 1-го этапа внедрения',
+            nextDate: isoDateOffset(2),
+            createdAt: isoDateOffset(-21),
+            timeline: [
+              { id: 't3', type: 'Встреча', date: '2 дня назад, 14:00', author: 'Е. Морозова', text: 'Провели тестирование ТСД на складе класса А, замечаний нет.' }
+            ]
+          },
+          {
+            id: 'MRD-1044',
+            title: 'Оснащение диагностического кабинета',
+            company: 'АО «МедТехДиагностика»',
+            inn: '7810334912',
+            city: 'Санкт-Петербург',
+            contact: 'Сергей Белов',
+            contactRole: 'Зам. главного врача',
+            phone: '+7 (812) 000-48-11',
+            email: 'belov@medtechdiag.example',
+            amount: 1120000,
+            stage: 'won',
+            probability: 100,
+            manager: 'А. Соколов',
+            source: 'Входящий сайт',
+            nextAction: 'Отгрузка оборудования по УПД',
+            nextDate: isoDateOffset(4),
+            createdAt: isoDateOffset(-28),
+            timeline: [
+              { id: 't4', type: 'Оплата', date: '2 дня назад, 10:05', author: 'А. Соколов', text: 'Поступила 100% оплата по счету №418 на расчетный счет.' }
+            ]
+          },
+          {
+            id: 'MRD-1045',
+            title: 'Годовой контракт на упаковочную пленку',
+            company: 'ООО «ПолимерПакГрупп»',
+            inn: '1655298410',
+            city: 'Казань',
+            contact: 'Марат Хасанов',
+            contactRole: 'Руководитель закупок',
+            phone: '+7 (843) 000-73-05',
+            email: 'khasanov@polimerpak.example',
+            amount: 340000,
+            stage: 'qual',
+            probability: 45,
+            manager: 'Д. Волков',
+            source: 'Холодный поиск',
+            nextAction: 'Отправить образцы 23 мкм и прайс с отсрочкой',
+            nextDate: isoDateOffset(-1),
+            createdAt: isoDateOffset(-9),
+            timeline: [
+              { id: 't5', type: 'Звонок', date: '4 дня назад, 15:20', author: 'Д. Волков', text: 'Выявлена потребность 4 тонны/мес. Текущий поставщик срывает сроки.' }
+            ]
+          },
+          {
+            id: 'MRD-1046',
+            title: 'Модернизация промышленных чиллеров',
+            company: 'ООО «ТехноХолодСервис»',
+            inn: '6671094523',
+            city: 'Екатеринбург',
+            contact: 'Павел Захаров',
+            contactRole: 'Технический директор',
+            phone: '+7 (343) 000-61-40',
+            email: 'zakharov@technoholod.example',
+            amount: 520000,
+            stage: 'proposal',
+            probability: 65,
+            manager: 'Е. Морозова',
+            source: 'Выставка',
+            nextAction: 'Защита сметы перед финансовым директором',
+            nextDate: isoDateOffset(1),
+            createdAt: isoDateOffset(-12),
+            timeline: [
+              { id: 't6', type: 'КП', date: 'Вчера, 12:10', author: 'Е. Морозова', text: 'Отправлен расчет окупаемости за 9 месяцев за счет снижения энергопотребления.' }
+            ]
+          },
+          {
+            id: 'MRD-1047',
+            title: 'Партия комплектующих для редукторов',
+            company: 'ООО «УралМашКомплект»',
+            inn: '7453201844',
+            city: 'Челябинск',
+            contact: 'Игорь Титов',
+            contactRole: 'Начальник ОМТС',
+            phone: '+7 (351) 000-88-19',
+            email: 'titov@uralmashkomplekt.example',
+            amount: 890000,
+            stage: 'won',
+            probability: 100,
+            manager: 'А. Соколов',
+            source: 'Рекомендация',
+            nextAction: 'Запросить отзыв и обсудить Q3-план',
+            nextDate: isoDateOffset(7),
+            createdAt: isoDateOffset(-33),
+            timeline: [
+              { id: 't7', type: 'Оплата', date: '5 дней назад, 17:30', author: 'А. Соколов', text: 'Сделка закрыта, оплата получена полностью. Отгрузка выполнена.' }
+            ]
+          },
+          {
+            id: 'MRD-1048',
+            title: 'Проектирование электрощитовой 0,4 кВ',
+            company: 'ООО «ЭнергоСетьПроект»',
+            inn: '5406781239',
+            city: 'Новосибирск',
+            contact: 'Андрей Козлов',
+            contactRole: 'Главный инженер проекта',
+            phone: '+7 (383) 000-55-32',
+            email: 'kozlov@energosetproekt.example',
+            amount: 415000,
+            stage: 'work',
+            probability: 80,
+            manager: 'Д. Волков',
+            source: 'Тендерная площадка',
+            nextAction: 'Передать рабочую документацию на проверку',
+            nextDate: isoDateOffset(0),
+            createdAt: isoDateOffset(-16),
+            timeline: [
+              { id: 't8', type: 'Заметка', date: '3 дня назад, 09:50', author: 'Д. Волков', text: 'Однолинейная схема согласована, идет сборка спецификации.' }
+            ]
+          },
+          {
+            id: 'MRD-1049',
+            title: 'Экспресс-аудит и поставка фильтров',
+            company: 'ООО «СибАгроСнаб»',
+            inn: '5504119820',
+            city: 'Омск',
+            contact: 'Наталья Орлова',
+            contactRole: 'Коммерческий директор',
+            phone: '+7 (381) 000-39-12',
+            email: 'orlova@sibagrosnab.example',
+            amount: 145000,
+            stage: 'new',
+            probability: 20,
+            manager: 'Е. Морозова',
+            source: 'Входящий сайт',
+            nextAction: 'Провести квалификационный звонок по номенклатуре',
+            nextDate: isoDateOffset(0),
+            createdAt: isoDateOffset(-2),
+            timeline: [
+              { id: 't9', type: 'Заявка', date: 'Вчера, 18:05', author: 'Система', text: 'Поступила заявка с формы «Запрос КП» на сайте.' }
+            ]
+          },
+          {
+            id: 'MRD-1050',
+            title: 'Сервисное ТО лабораторных анализаторов',
+            company: 'ООО «КристаллФарма»',
+            inn: '7725904118',
+            city: 'Москва',
+            contact: 'Дмитрий Чернов',
+            contactRole: 'Зав. лабораторией',
+            phone: '+7 (495) 000-92-44',
+            email: 'chernov@kristallfarma.example',
+            amount: 85000,
+            stage: 'new',
+            probability: 25,
+            manager: 'Д. Волков',
+            source: 'Входящий сайт',
+            nextAction: 'Уточнить серийные номера 4 приборов',
+            nextDate: isoDateOffset(1),
+            createdAt: isoDateOffset(-1),
+            timeline: [
+              { id: 't10', type: 'Заявка', date: 'Сегодня, 09:15', author: 'Система', text: 'Входящий запрос на годовое регламентное обслуживание.' }
+            ]
+          },
+          {
+            id: 'MRD-1051',
+            title: 'Поставка металлоконструкций цеха №3',
+            company: 'ООО «БалтСтройИнжиниринг»',
+            inn: '3906241785',
+            city: 'Калининград',
+            contact: 'Роман Лебедев',
+            contactRole: 'Директор по строительству',
+            phone: '+7 (401) 000-17-60',
+            email: 'lebedev@baltstroy.example',
+            amount: 1280000,
+            stage: 'qual',
+            probability: 40,
+            manager: 'А. Соколов',
+            source: 'Выставка',
+            nextAction: 'Получить чертежи КМ для точного расчета тоннажа',
+            nextDate: isoDateOffset(-2),
+            createdAt: isoDateOffset(-8),
+            timeline: [
+              { id: 't11', type: 'Встреча', date: '6 дней назад, 13:30', author: 'А. Соколов', text: 'Знакомство на стенде отраслевой выставки, запросили референс-лист.' }
+            ]
+          },
+          {
+            id: 'MRD-1052',
+            title: 'Расширение лицензий и интеграция с 1С',
+            company: 'ООО «ВолгаЛогистик»',
+            inn: '5260412890',
+            city: 'Нижний Новгород',
+            contact: 'Ольга Савина',
+            contactRole: 'Директор по логистике',
+            phone: '+7 (831) 000-22-91',
+            email: 'savina@volgalogistic.example',
+            amount: 260000,
+            stage: 'won',
+            probability: 100,
+            manager: 'Е. Морозова',
+            source: 'Рекомендация',
+            nextAction: 'Передать ключи и закрывающие документы в ЭДО',
+            nextDate: isoDateOffset(3),
+            createdAt: isoDateOffset(-19),
+            timeline: [
+              { id: 't12', type: 'Оплата', date: '3 дня назад, 11:40', author: 'Е. Морозова', text: 'Дополнительное соглашение оплачено в полном объеме.' }
+            ]
+          }
+        ];
+
+        const tasks = [
+          { id: 'tsk-1', dealId: 'MRD-1042', title: 'Согласовать график поставки и предоплату 50%', type: 'Звонок', dueDate: isoDateOffset(0), done: false },
+          { id: 'tsk-2', dealId: 'MRD-1045', title: 'Отправить образцы пленки 23 мкм курьером СДЭК', type: 'КП', dueDate: isoDateOffset(-1), done: false },
+          { id: 'tsk-3', dealId: 'MRD-1051', title: 'Запросить чертежи КМ для расчета тоннажа', type: 'Письмо', dueDate: isoDateOffset(-2), done: false },
+          { id: 'tsk-4', dealId: 'MRD-1048', title: 'Передать рабочую документацию 0,4 кВ на проверку', type: 'Встреча', dueDate: isoDateOffset(0), done: false },
+          { id: 'tsk-5', dealId: 'MRD-1049', title: 'Квалификационный звонок по номенклатуре фильтров', type: 'Звонок', dueDate: isoDateOffset(0), done: false },
+          { id: 'tsk-6', dealId: 'MRD-1046', title: 'Подготовить презентацию окупаемости к защите сметы', type: 'КП', dueDate: isoDateOffset(1), done: false },
+          { id: 'tsk-7', dealId: 'MRD-1043', title: 'Подписать акт приемки 1-го этапа WMS в ЭДО', type: 'Письмо', dueDate: isoDateOffset(2), done: false },
+          { id: 'tsk-8', dealId: 'MRD-1044', title: 'Проверить поступление оплаты по счету №418', type: 'Звонок', dueDate: isoDateOffset(-2), done: true }
+        ];
+
+        return { deals, tasks, nextSeq: 1053 };
+      }
+
+      // Application State
+      let state = loadState();
+      let activeSection = 'deals';
+      let dealsView = 'kanban';
+      let tableSort = { key: 'amount', dir: 'desc' };
+      let taskFilter = 'all';
+      let companyFilter = '';
+      let activeDrawerDealId = null;
+      let draggedDealId = null;
+      let cmdOpen = false;
+      let cmdIndex = 0;
+      let cmdItems = [];
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.deals) && Array.isArray(parsed.tasks)) {
+              return parsed;
+            }
+          }
+        } catch (e) {
+          // fallback to seed
+        }
+        return createSeedData();
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // storage quota fallback
+        }
+      }
+
+      // Formatting helpers
+      const numFmt = new Intl.NumberFormat('ru-RU');
+      function fmtRub(val) {
+        return numFmt.format(Math.round(Number(val) || 0)) + ' ₽';
+      }
+
+      function fmtDateRu(iso) {
+        if (!iso) return '—';
+        const parts = iso.split('-');
+        if (parts.length !== 3) return iso;
+        return `${parts[2]}.${parts[1]}.${parts[0]}`;
+      }
+
+      function fmtShortDate(iso) {
+        if (!iso) return '—';
+        const today = isoDateOffset(0);
+        const tomorrow = isoDateOffset(1);
+        const yesterday = isoDateOffset(-1);
+        if (iso === today) return 'Сегодня';
+        if (iso === tomorrow) return 'Завтра';
+        if (iso === yesterday) return 'Вчера';
+        const parts = iso.split('-');
+        if (parts.length !== 3) return iso;
+        return `${parts[2]}.${parts[1]}`;
+      }
+
+      function isOverdue(iso) {
+        if (!iso) return false;
+        return iso < isoDateOffset(0);
+      }
+
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function initials(name) {
+        if (!name) return '?';
+        const clean = name.replace(/[^А-Яа-яA-Za-z\s]/g, '').trim();
+        const parts = clean.split(/\s+/);
+        if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+        return clean.slice(0, 2).toUpperCase();
+      }
+
+      function showToast(msg) {
+        const wrap = document.getElementById('toastWrap');
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = msg;
+        wrap.appendChild(el);
+        requestAnimationFrame(() => el.classList.add('show'));
+        setTimeout(() => {
+          el.classList.remove('show');
+          setTimeout(() => el.remove(), 220);
+        }, 2600);
+      }
+
+      // Filtering
+      function getFilteredDeals() {
+        const q = (document.getElementById('globalSearch').value || '').trim().toLowerCase();
+        const src = document.getElementById('filterSource').value;
+        const mgr = document.getElementById('filterManager').value;
+
+        return state.deals.filter(d => {
+          if (companyFilter && d.company !== companyFilter) return false;
+          if (src && d.source !== src) return false;
+          if (mgr && d.manager !== mgr) return false;
+          if (q) {
+            const hay = `${d.id} ${d.title} ${d.company} ${d.inn} ${d.city} ${d.contact} ${d.manager} ${d.source}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function populateFilterDropdowns() {
+        const srcEl = document.getElementById('filterSource');
+        const mgrEl = document.getElementById('filterManager');
+        const curSrc = srcEl.value;
+        const curMgr = mgrEl.value;
+
+        srcEl.innerHTML = '<option value="">Все источники</option>' +
+          SOURCES.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+        mgrEl.innerHTML = '<option value="">Все менеджеры</option>' +
+          MANAGERS.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
+
+        srcEl.value = curSrc;
+        mgrEl.value = curMgr;
+
+        // Also populate modal selects
+        document.getElementById('ndStage').innerHTML = STAGES.map(s =>
+          `<option value="${s.id}">${esc(s.label)}</option>`
+        ).join('');
+        document.getElementById('ndManager').innerHTML = MANAGERS.map(m =>
+          `<option value="${esc(m)}">${esc(m)}</option>`
+        ).join('');
+        document.getElementById('ndSource').innerHTML = SOURCES.map(s =>
+          `<option value="${esc(s)}">${esc(s)}</option>`
+        ).join('');
+      }
+
+      // KPI Strip
+      function renderKPIs() {
+        const strip = document.getElementById('kpiStrip');
+        const deals = activeSection === 'deals' ? getFilteredDeals() : state.deals;
+
+        const openDeals = deals.filter(d => d.stage !== 'won');
+        const wonDeals = deals.filter(d => d.stage === 'won');
+
+        const pipelineSum = openDeals.reduce((s, d) => s + d.amount, 0);
+        const weightedSum = openDeals.reduce((s, d) => s + (d.amount * (d.probability || 0) / 100), 0);
+        const wonSum = wonDeals.reduce((s, d) => s + d.amount, 0);
+        const avgCheck = deals.length ? deals.reduce((s, d) => s + d.amount, 0) / deals.length : 0;
+        const conversion = deals.length ? (wonDeals.length / deals.length) * 100 : 0;
+
+        strip.innerHTML = `
+          <div class="kpi-cell">
+            <div class="kpi-label"><span>В воронке</span></div>
+            <div class="kpi-value">${fmtRub(pipelineSum)}</div>
+            <div class="kpi-sub">${openDeals.length} активн. сделок</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label"><span>Взвешенный прогноз</span></div>
+            <div class="kpi-value accent">${fmtRub(weightedSum)}</div>
+            <div class="kpi-sub">с учетом вероятности</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label"><span>Оплачено</span></div>
+            <div class="kpi-value won">${fmtRub(wonSum)}</div>
+            <div class="kpi-sub">${wonDeals.length} закрытых сделок</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label"><span>Средний чек</span></div>
+            <div class="kpi-value">${fmtRub(avgCheck)}</div>
+            <div class="kpi-sub">по ${deals.length} сделкам</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label"><span>Конверсия</span></div>
+            <div class="kpi-value">${conversion.toFixed(1).replace('.', ',')}%</div>
+            <div class="kpi-sub">${wonDeals.length} из ${deals.length} в оплату</div>
           </div>
         `;
-        items.forEach(d => {
-          const card = document.createElement('div');
-          card.className = 'deal';
-          const opts = STAGES.map(s => `<option value="${s.id}" ${s.id === d.stage ? 'selected' : ''}>${s.name}</option>`).join('');
-          card.innerHTML = `
-            <div class="deal-top">
-              <div class="deal-name">${d.title}</div>
-              <div class="deal-amount">${fmt(d.amount)}</div>
-            </div>
-            <div class="deal-meta">${d.client} · ${d.source}</div>
-            <div class="deal-note">${d.note || 'Без комментария'}</div>
-            <div class="deal-foot">
-              <select data-id="${d.id}">${opts}</select>
-              <button class="btn-ghost" data-del="${d.id}" title="Удалить">✕</button>
+      }
+
+      function updateNavCounts() {
+        document.getElementById('navCountDeals').textContent = state.deals.length;
+        const uniqueClients = new Set(state.deals.map(d => d.company));
+        document.getElementById('navCountClients').textContent = uniqueClients.size;
+        const openTasks = state.tasks.filter(t => !t.done).length;
+        document.getElementById('navCountTasks').textContent = openTasks;
+      }
+
+      // Main Render Dispatcher
+      function renderAll() {
+        updateNavCounts();
+        renderKPIs();
+
+        const titleMap = {
+          deals: 'Сделки',
+          clients: 'Клиенты',
+          tasks: 'Задачи',
+          analytics: 'Аналитика'
+        };
+        document.getElementById('pageTitle').textContent = titleMap[activeSection] || 'Сделки';
+
+        // Show/hide topbar controls relevant to section
+        const isDeals = activeSection === 'deals';
+        document.getElementById('dealsViewToggle').style.display = isDeals ? 'inline-flex' : 'none';
+        document.getElementById('filterSource').style.display = isDeals ? '' : 'none';
+        document.getElementById('filterManager').style.display = isDeals ? '' : 'none';
+        document.getElementById('kpiStrip').style.display = (isDeals || activeSection === 'analytics') ? 'grid' : 'none';
+
+        document.querySelectorAll('.nav-item').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.section === activeSection);
+        });
+
+        const ws = document.getElementById('workspace');
+        if (activeSection === 'deals') {
+          renderDealsSection(ws);
+        } else if (activeSection === 'clients') {
+          renderClientsSection(ws);
+        } else if (activeSection === 'tasks') {
+          renderTasksSection(ws);
+        } else if (activeSection === 'analytics') {
+          renderAnalyticsSection(ws);
+        }
+      }
+
+      // ================= DEALS SECTION =================
+      function renderDealsSection(container) {
+        const deals = getFilteredDeals();
+        let html = '';
+
+        if (companyFilter) {
+          html += `
+            <div class="filter-pill-bar">
+              <span>Фильтр по клиенту: <strong>${esc(companyFilter)}</strong></span>
+              <button type="button" class="btn btn-secondary btn-sm" style="margin-left:auto;" onclick="clearCompanyFilter()">Сбросить фильтр</button>
             </div>
           `;
-          col.appendChild(card);
-        });
-        board.appendChild(col);
-      });
+        }
 
-      board.querySelectorAll('select[data-id]').forEach(sel => {
-        sel.addEventListener('change', e => {
-          const id = Number(e.target.dataset.id);
-          const deal = deals.find(x => x.id === id);
-          if (deal) {
-            deal.stage = e.target.value;
-            save(); render();
-            notify(`Этап сделки «${deal.title}» обновлён (вебхук в Telegram отправлен)`);
+        if (dealsView === 'kanban') {
+          html += '<div class="kanban-board">';
+          for (const st of STAGES) {
+            const colDeals = deals.filter(d => d.stage === st.id);
+            const colSum = colDeals.reduce((s, d) => s + d.amount, 0);
+
+            html += `
+              <div class="kanban-col" data-stage="${st.id}"
+                   ondragover="onColDragOver(event)"
+                   ondragleave="onColDragLeave(event)"
+                   ondrop="onColDrop(event, '${st.id}')">
+                <div class="kanban-col-head">
+                  <div class="kanban-col-title-row">
+                    <span class="kanban-col-name">
+                      <span class="stage-dot" style="background:${st.dot}"></span>
+                      ${esc(st.label)}
+                    </span>
+                    <span class="kanban-col-count">${colDeals.length}</span>
+                  </div>
+                  <div class="kanban-col-sum">${fmtRub(colSum)}</div>
+                </div>
+                <div class="kanban-cards">
+                  ${colDeals.length ? colDeals.map(renderDealCard).join('') : '<div class="kanban-empty">Перетащите сделку сюда</div>'}
+                </div>
+              </div>
+            `;
           }
-        });
-      });
-      board.querySelectorAll('button[data-del]').forEach(btn => {
-        btn.addEventListener('click', e => {
-          const id = Number(e.target.dataset.del);
-          deals = deals.filter(x => x.id !== id);
-          save(); render();
-        });
-      });
-    }
+          html += '</div>';
+        } else {
+          html += renderDealsTable(deals);
+        }
 
-    document.getElementById('search').addEventListener('input', render);
-    document.getElementById('sourceFilter').addEventListener('change', render);
-    document.getElementById('newDealBtn').addEventListener('click', () => document.getElementById('modalBg').style.display = 'flex');
-    document.getElementById('cancelModal').addEventListener('click', () => document.getElementById('modalBg').style.display = 'none');
-    document.getElementById('dealForm').addEventListener('submit', e => {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      deals.unshift({
-        id: Date.now(),
-        title: fd.get('title'),
-        client: fd.get('client'),
-        amount: Number(fd.get('amount')),
-        stage: 'new',
-        source: fd.get('source'),
-        note: fd.get('note')
-      });
-      save(); render();
-      e.target.reset();
-      document.getElementById('modalBg').style.display = 'none';
-      notify('Новая сделка добавлена в CRM · Уведомление отправлено в Telegram-бот');
-    });
-    document.getElementById('exportBtn').addEventListener('click', () => {
-      const header = 'ID;Сделка;Клиент;Сумма;Этап;Источник;Комментарий\n';
-      const rows = deals.map(d => `${d.id};"${d.title}";"${d.client}";${d.amount};${d.stage};${d.source};"${(d.note||'').replace(/"/g,'""')}"`).join('\n');
-      const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'flowcrm_export.csv'; a.click();
-      notify('Выгрузка flowcrm_export.csv скачана');
-    });
+        container.innerHTML = html;
+      }
 
-    render();
+      function renderDealCard(d) {
+        const overdue = d.stage !== 'won' && isOverdue(d.nextDate);
+        return `
+          <div class="deal-card" draggable="true" data-id="${d.id}"
+               ondragstart="onCardDragStart(event, '${d.id}')"
+               ondragend="onCardDragEnd(event)"
+               onclick="openDrawer('${d.id}')">
+            <div class="deal-card-top">
+              <span class="deal-id">${esc(d.id)}</span>
+              <span class="deal-prob">${d.probability}%</span>
+            </div>
+            <div class="deal-title">${esc(d.title)}</div>
+            <div class="deal-company">${esc(d.company)}</div>
+            <div class="deal-amount">${fmtRub(d.amount)}</div>
+            <div class="deal-meta">
+              <span class="deal-manager">
+                <span class="avatar-xs">${esc(initials(d.manager))}</span>
+                <span>${esc(d.manager)}</span>
+              </span>
+              <span class="deal-date ${overdue ? 'overdue' : ''}" title="Следующий шаг: ${esc(d.nextAction || '')}">
+                ${fmtShortDate(d.nextDate)}
+              </span>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderDealsTable(deals) {
+        const sorted = [...deals].sort((a, b) => {
+          const k = tableSort.key;
+          const mul = tableSort.dir === 'asc' ? 1 : -1;
+          if (k === 'amount' || k === 'probability') return (a[k] - b[k]) * mul;
+          if (k === 'stage') {
+            const idxA = STAGES.findIndex(s => s.id === a.stage);
+            const idxB = STAGES.findIndex(s => s.id === b.stage);
+            return (idxA - idxB) * mul;
+          }
+          return String(a[k] || '').localeCompare(String(b[k] || ''), 'ru') * mul;
+        });
+
+        const sortArrow = (k) => tableSort.key === k ? `<span class="sort-ind">${tableSort.dir === 'asc' ? '▲' : '▼'}</span>` : '';
+
+        return `
+          <div class="panel">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th class="sortable" onclick="sortTable('id')">ID ${sortArrow('id')}</th>
+                    <th class="sortable" onclick="sortTable('title')">Сделка и клиент ${sortArrow('title')}</th>
+                    <th class="sortable" onclick="sortTable('stage')">Этап ${sortArrow('stage')}</th>
+                    <th class="sortable num" onclick="sortTable('amount')">Сумма ${sortArrow('amount')}</th>
+                    <th class="sortable num" onclick="sortTable('probability')">Вероятность ${sortArrow('probability')}</th>
+                    <th class="sortable" onclick="sortTable('manager')">Менеджер ${sortArrow('manager')}</th>
+                    <th class="sortable" onclick="sortTable('source')">Источник ${sortArrow('source')}</th>
+                    <th class="sortable" onclick="sortTable('nextDate')">Следующий шаг ${sortArrow('nextDate')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${sorted.length ? sorted.map(d => {
+                    const st = STAGE_MAP[d.stage] || STAGES[0];
+                    const overdue = d.stage !== 'won' && isOverdue(d.nextDate);
+                    return `
+                      <tr class="clickable" onclick="openDrawer('${d.id}')">
+                        <td class="mono" style="color:var(--ink-secondary);font-size:12px;">${esc(d.id)}</td>
+                        <td>
+                          <div style="font-weight:500;">${esc(d.title)}</div>
+                          <div style="font-size:12px;color:var(--ink-secondary);">${esc(d.company)}</div>
+                        </td>
+                        <td>
+                          <span class="stage-tag" style="background:${st.bg};color:${st.ink};">
+                            <span class="stage-dot" style="background:${st.dot};"></span>
+                            ${esc(st.label)}
+                          </span>
+                        </td>
+                        <td class="num" style="font-weight:600;">${fmtRub(d.amount)}</td>
+                        <td class="num mono" style="font-size:12px;color:var(--ink-secondary);">${d.probability}%</td>
+                        <td>${esc(d.manager)}</td>
+                        <td style="color:var(--ink-secondary);font-size:12.5px;">${esc(d.source)}</td>
+                        <td>
+                          <div class="mono ${overdue ? 'overdue' : ''}" style="font-size:12px;${overdue ? 'color:var(--danger-ink);font-weight:500;' : ''}">${fmtDateRu(d.nextDate)}</div>
+                          <div style="font-size:11.5px;color:var(--ink-secondary);max-width:210px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(d.nextAction || '—')}</div>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('') : `<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--ink-muted);">Сделки по заданным фильтрам не найдены</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      // Drag and Drop handlers
+      window.onCardDragStart = function (e, id) {
+        draggedDealId = id;
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', id);
+        requestAnimationFrame(() => {
+          const el = document.querySelector(`.deal-card[data-id="${id}"]`);
+          if (el) el.classList.add('dragging');
+        });
+      };
+
+      window.onCardDragEnd = function () {
+        draggedDealId = null;
+        document.querySelectorAll('.deal-card.dragging').forEach(el => el.classList.remove('dragging'));
+        document.querySelectorAll('.kanban-col.drag-over').forEach(el => el.classList.remove('drag-over'));
+      };
+
+      window.onColDragOver = function (e) {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        e.currentTarget.classList.add('drag-over');
+      };
+
+      window.onColDragLeave = function (e) {
+        if (!e.currentTarget.contains(e.relatedTarget)) {
+          e.currentTarget.classList.remove('drag-over');
+        }
+      };
+
+      window.onColDrop = function (e, targetStage) {
+        e.preventDefault();
+        e.currentTarget.classList.remove('drag-over');
+        const id = draggedDealId || e.dataTransfer.getData('text/plain');
+        if (!id) return;
+        moveDealToStage(id, targetStage);
+      };
+
+      function moveDealToStage(id, targetStage) {
+        const deal = state.deals.find(d => d.id === id);
+        if (!deal || deal.stage === targetStage) return;
+        const st = STAGE_MAP[targetStage];
+        deal.stage = targetStage;
+        deal.probability = st.prob;
+        deal.timeline = deal.timeline || [];
+        deal.timeline.unshift({
+          id: 'tl-' + Date.now(),
+          type: 'Этап',
+          date: 'Только что',
+          author: deal.manager,
+          text: `Сделка переведена на этап «${st.label}» (${st.prob}%).`
+        });
+        saveState();
+        renderAll();
+        showToast(`${deal.id} → ${st.label}`);
+      }
+
+      // ================= CLIENTS SECTION =================
+      function renderClientsSection(container) {
+        const q = (document.getElementById('globalSearch').value || '').trim().toLowerCase();
+        const map = new Map();
+
+        for (const d of state.deals) {
+          if (!map.has(d.company)) {
+            map.set(d.company, {
+              company: d.company,
+              inn: d.inn || '—',
+              city: d.city || '—',
+              contact: d.contact || '—',
+              contactRole: d.contactRole || '',
+              deals: [],
+              totalLtv: 0,
+              wonLtv: 0,
+              latestStage: d.stage,
+              latestDealId: d.id
+            });
+          }
+          const rec = map.get(d.company);
+          rec.deals.push(d);
+          rec.totalLtv += d.amount;
+          if (d.stage === 'won') rec.wonLtv += d.amount;
+          rec.latestStage = d.stage;
+          rec.latestDealId = d.id;
+        }
+
+        let clients = Array.from(map.values()).sort((a, b) => b.totalLtv - a.totalLtv);
+        if (q) {
+          clients = clients.filter(c =>
+            `${c.company} ${c.inn} ${c.city} ${c.contact}`.toLowerCase().includes(q)
+          );
+        }
+
+        const totalLtvAll = clients.reduce((s, c) => s + c.totalLtv, 0);
+
+        container.innerHTML = `
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Справочник компаний-контрагентов</h2>
+                <div class="panel-sub">Динамически агрегируется из сделок • Компаний: <span class="tabular">${clients.length}</span> • Общий объем: <strong class="tabular">${fmtRub(totalLtvAll)}</strong></div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Компания</th>
+                    <th>ИНН / Город</th>
+                    <th>Контактное лицо</th>
+                    <th class="num">Сделок</th>
+                    <th class="num">Сумма (LTV)</th>
+                    <th>Текущий этап</th>
+                    <th style="text-align:right;">Действие</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${clients.length ? clients.map(c => {
+                    const st = STAGE_MAP[c.latestStage] || STAGES[0];
+                    return `
+                      <tr class="clickable" onclick="filterDealsByCompany('${esc(c.company).replace(/'/g, "\\'")}')">
+                        <td style="font-weight:600;">${esc(c.company)}</td>
+                        <td>
+                          <div class="mono" style="font-size:12px;">ИНН ${esc(c.inn)}</div>
+                          <div style="font-size:12px;color:var(--ink-secondary);">${esc(c.city)}</div>
+                        </td>
+                        <td>
+                          <div>${esc(c.contact)}</div>
+                          <div style="font-size:12px;color:var(--ink-secondary);">${esc(c.contactRole)}</div>
+                        </td>
+                        <td class="num mono">${c.deals.length}</td>
+                        <td class="num" style="font-weight:600;">${fmtRub(c.totalLtv)}</td>
+                        <td>
+                          <span class="stage-tag" style="background:${st.bg};color:${st.ink};">
+                            <span class="stage-dot" style="background:${st.dot};"></span>
+                            ${esc(st.label)}
+                          </span>
+                        </td>
+                        <td style="text-align:right;">
+                          <button type="button" class="btn btn-secondary btn-sm" onclick="event.stopPropagation(); filterDealsByCompany('${esc(c.company).replace(/'/g, "\\'")}')">Сделки (${c.deals.length})</button>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('') : `<tr><td colspan="7" style="text-align:center;padding:32px;color:var(--ink-muted);">Компании не найдены</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      window.filterDealsByCompany = function (company) {
+        companyFilter = company;
+        activeSection = 'deals';
+        renderAll();
+      };
+
+      window.clearCompanyFilter = function () {
+        companyFilter = '';
+        renderAll();
+      };
+
+      // ================= TASKS SECTION =================
+      function renderTasksSection(container) {
+        const q = (document.getElementById('globalSearch').value || '').trim().toLowerCase();
+        const today = isoDateOffset(0);
+
+        let list = [...state.tasks];
+        if (taskFilter === 'today') {
+          list = list.filter(t => !t.done && t.dueDate === today);
+        } else if (taskFilter === 'overdue') {
+          list = list.filter(t => !t.done && t.dueDate < today);
+        }
+
+        if (q) {
+          list = list.filter(t => {
+            const deal = state.deals.find(d => d.id === t.dealId);
+            const hay = `${t.title} ${t.type} ${deal ? deal.title + ' ' + deal.company : ''}`.toLowerCase();
+            return hay.includes(q);
+          });
+        }
+
+        list.sort((a, b) => {
+          if (a.done !== b.done) return a.done ? 1 : -1;
+          return (a.dueDate || '').localeCompare(b.dueDate || '');
+        });
+
+        const overdueCount = state.tasks.filter(t => !t.done && t.dueDate < today).length;
+        const todayCount = state.tasks.filter(t => !t.done && t.dueDate === today).length;
+
+        container.innerHTML = `
+          <div class="tasks-layout">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Контроль задач по сделкам</h2>
+                  <div class="panel-sub">На сегодня: <strong class="tabular">${todayCount}</strong> • Просрочено: <strong class="tabular" style="color:${overdueCount ? 'var(--danger-ink)' : 'inherit'}">${overdueCount}</strong></div>
+                </div>
+                <div class="segmented">
+                  <button type="button" class="seg-btn ${taskFilter === 'all' ? 'active' : ''}" onclick="setTaskFilter('all')">Все</button>
+                  <button type="button" class="seg-btn ${taskFilter === 'today' ? 'active' : ''}" onclick="setTaskFilter('today')">На сегодня</button>
+                  <button type="button" class="seg-btn ${taskFilter === 'overdue' ? 'active' : ''}" onclick="setTaskFilter('overdue')">Просроченные</button>
+                </div>
+              </div>
+              <div>
+                ${list.length ? list.map(t => {
+                  const deal = state.deals.find(d => d.id === t.dealId);
+                  const over = !t.done && t.dueDate < today;
+                  const isTod = !t.done && t.dueDate === today;
+                  return `
+                    <div class="task-row ${t.done ? 'done' : ''}">
+                      <button type="button" class="task-check ${t.done ? 'checked' : ''}" onclick="toggleTask('${t.id}')" aria-label="Отметить задачу">
+                        ${t.done ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+                      </button>
+                      <div class="task-body">
+                        <div class="task-title">${esc(t.title)}</div>
+                        <div class="task-meta">
+                          <span class="task-type-chip">${esc(t.type)}</span>
+                          ${deal ? `<a href="javascript:void(0)" class="task-deal-link" onclick="openDrawer('${deal.id}')">${esc(deal.id)} · ${esc(deal.company)}</a>` : '<span style="color:var(--ink-muted)">Без привязки</span>'}
+                        </div>
+                      </div>
+                      <div style="display:flex;align-items:center;gap:8px;">
+                        <span class="task-due ${over ? 'overdue' : isTod ? 'today' : ''}">${fmtShortDate(t.dueDate)}</span>
+                        <button type="button" class="task-delete-btn" onclick="deleteTask('${t.id}')" title="Удалить задачу" aria-label="Удалить задачу">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                        </button>
+                      </div>
+                    </div>
+                  `;
+                }).join('') : `<div style="padding:36px;text-align:center;color:var(--ink-muted);">Задач в этом представлении нет</div>`}
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h2 class="panel-title">Новая задача</h2>
+              </div>
+              <form style="padding:16px;display:flex;flex-direction:column;gap:12px;" onsubmit="submitNewTask(event)">
+                <div class="form-group">
+                  <label class="form-label" for="ntTitle">Что нужно сделать *</label>
+                  <input id="ntTitle" class="form-input" required placeholder="Например: Созвониться по договору">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="ntDeal">Привязать к сделке</label>
+                  <select id="ntDeal" class="form-select">
+                    ${state.deals.map(d => `<option value="${d.id}">${esc(d.id)} — ${esc(d.company)}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label class="form-label" for="ntType">Тип</label>
+                    <select id="ntType" class="form-select">
+                      <option value="Звонок">Звонок</option>
+                      <option value="Встреча">Встреча</option>
+                      <option value="КП">КП</option>
+                      <option value="Письмо">Письмо</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="ntDate">Срок</label>
+                    <input id="ntDate" type="date" class="form-input tabular" value="${isoDateOffset(0)}" required>
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;">Добавить задачу</button>
+              </form>
+            </div>
+          </div>
+        `;
+      }
+
+      window.setTaskFilter = function (f) {
+        taskFilter = f;
+        renderAll();
+      };
+
+      window.toggleTask = function (id) {
+        const t = state.tasks.find(x => x.id === id);
+        if (!t) return;
+        t.done = !t.done;
+        saveState();
+        renderAll();
+      };
+
+      window.deleteTask = function (id) {
+        state.tasks = state.tasks.filter(x => x.id !== id);
+        saveState();
+        renderAll();
+        showToast('Задача удалена');
+      };
+
+      window.submitNewTask = function (e) {
+        e.preventDefault();
+        const title = document.getElementById('ntTitle').value.trim();
+        if (!title) return;
+        state.tasks.unshift({
+          id: 'tsk-' + Date.now(),
+          dealId: document.getElementById('ntDeal').value,
+          title,
+          type: document.getElementById('ntType').value,
+          dueDate: document.getElementById('ntDate').value || isoDateOffset(0),
+          done: false
+        });
+        saveState();
+        renderAll();
+        showToast('Задача добавлена');
+      };
+
+      // ================= ANALYTICS SECTION =================
+      function renderAnalyticsSection(container) {
+        const deals = state.deals;
+        const wonSum = deals.filter(d => d.stage === 'won').reduce((s, d) => s + d.amount, 0);
+        const weightedOpen = deals.filter(d => d.stage !== 'won').reduce((s, d) => s + d.amount * (d.probability / 100), 0);
+
+        // 6-month revenue series where current month reflects live won deals + forecast
+        const months = [
+          { label: 'Окт', paid: 1640000, forecast: 0 },
+          { label: 'Ноя', paid: 1920000, forecast: 0 },
+          { label: 'Дек', paid: 2480000, forecast: 0 },
+          { label: 'Янв', paid: 1750000, forecast: 0 },
+          { label: 'Фев', paid: 2110000, forecast: 0 },
+          { label: 'Тек.', paid: wonSum, forecast: Math.round(weightedOpen) }
+        ];
+
+        const maxVal = Math.max(...months.map(m => m.paid + m.forecast), 1000000);
+        const niceMax = Math.ceil(maxVal / 500000) * 500000;
+
+        // Build inline SVG bar chart
+        const svgW = 540, svgH = 220;
+        const padL = 56, padR = 16, padT = 18, padB = 30;
+        const plotW = svgW - padL - padR;
+        const plotH = svgH - padT - padB;
+        const stepX = plotW / months.length;
+        const barW = 36;
+
+        let gridLines = '';
+        for (let i = 0; i <= 4; i++) {
+          const v = (niceMax / 4) * i;
+          const y = padT + plotH - (v / niceMax) * plotH;
+          const lbl = v === 0 ? '0' : (v / 1000000).toFixed(1).replace('.0', '') + 'M';
+          gridLines += `
+            <line x1="${padL}" y1="${y}" x2="${svgW - padR}" y2="${y}" stroke="#E5E5E0" stroke-width="1" />
+            <text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="#9CA3AF" font-size="10.5" font-family="IBM Plex Mono, monospace">${lbl}</text>
+          `;
+        }
+
+        let barsSvg = '';
+        months.forEach((m, idx) => {
+          const cx = padL + stepX * idx + stepX / 2;
+          const x = cx - barW / 2;
+          const paidH = Math.max(2, (m.paid / niceMax) * plotH);
+          const paidY = padT + plotH - paidH;
+          const fcH = m.forecast > 0 ? (m.forecast / niceMax) * plotH : 0;
+          const fcY = paidY - fcH;
+
+          const totalM = ((m.paid + m.forecast) / 1000000).toFixed(2).replace('.', ',') + 'M';
+          barsSvg += `
+            ${fcH > 0 ? `<rect x="${x}" y="${fcY}" width="${barW}" height="${fcH}" rx="3" fill="#C4D8E4" />` : ''}
+            <rect x="${x}" y="${paidY}" width="${barW}" height="${paidH}" rx="3" fill="${idx === months.length - 1 ? '#1B4965' : '#64748B'}" />
+            <text x="${cx}" y="${(fcH > 0 ? fcY : paidY) - 6}" text-anchor="middle" fill="#18181B" font-size="10" font-weight="500" font-family="IBM Plex Mono, monospace">${totalM}</text>
+            <text x="${cx}" y="${svgH - 10}" text-anchor="middle" fill="#6B7280" font-size="11" font-family="Golos Text, sans-serif">${m.label}</text>
+          `;
+        });
+
+        // Funnel breakdown
+        const totalDealsCount = Math.max(deals.length, 1);
+        const funnelHtml = STAGES.map(st => {
+          const stDeals = deals.filter(d => d.stage === st.id);
+          const stSum = stDeals.reduce((s, d) => s + d.amount, 0);
+          const pct = (stDeals.length / totalDealsCount) * 100;
+          return `
+            <div>
+              <div class="funnel-row-head">
+                <span style="display:flex;align-items:center;gap:7px;font-weight:500;">
+                  <span class="stage-dot" style="background:${st.dot}"></span>
+                  ${esc(st.label)}
+                  <span class="mono" style="font-size:11px;color:var(--ink-muted);">(${stDeals.length})</span>
+                </span>
+                <span class="tabular" style="font-weight:600;">${fmtRub(stSum)} <span style="font-weight:400;color:var(--ink-muted);font-size:11.5px;">· ${pct.toFixed(0)}%</span></span>
+              </div>
+              <div class="funnel-bar-track">
+                <div class="funnel-bar-fill" style="width:${Math.max(pct, stDeals.length ? 4 : 0)}%;background:${st.dot};"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Source attribution
+        const sourceRows = SOURCES.map(src => {
+          const sDeals = deals.filter(d => d.source === src);
+          const sWon = sDeals.filter(d => d.stage === 'won');
+          const sPipe = sDeals.filter(d => d.stage !== 'won').reduce((s, d) => s + d.amount, 0);
+          const sRev = sWon.reduce((s, d) => s + d.amount, 0);
+          const conv = sDeals.length ? (sWon.length / sDeals.length) * 100 : 0;
+          return { src, count: sDeals.length, wonCount: sWon.length, conv, sPipe, sRev };
+        }).sort((a, b) => (b.sRev + b.sPipe) - (a.sRev + a.sPipe));
+
+        // Manager attribution
+        const mgrRows = MANAGERS.map(mgr => {
+          const mDeals = deals.filter(d => d.manager === mgr);
+          const mWon = mDeals.filter(d => d.stage === 'won');
+          const mRev = mWon.reduce((s, d) => s + d.amount, 0);
+          const mPipe = mDeals.filter(d => d.stage !== 'won').reduce((s, d) => s + d.amount, 0);
+          const conv = mDeals.length ? (mWon.length / mDeals.length) * 100 : 0;
+          return { mgr, count: mDeals.length, wonCount: mWon.length, conv, mPipe, mRev };
+        }).sort((a, b) => b.mRev - a.mRev);
+
+        container.innerHTML = `
+          <div class="analytics-grid">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Динамика выручки по месяцам</h2>
+                  <div class="panel-sub">Текущий месяц пересчитывается при переносе сделок в «Оплачено»</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:12px;font-size:11.5px;color:var(--ink-secondary);">
+                  <span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:9px;height:9px;border-radius:2px;background:#1B4965;"></span>Оплачено</span>
+                  <span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:9px;height:9px;border-radius:2px;background:#C4D8E4;"></span>Прогноз</span>
+                </div>
+              </div>
+              <div class="chart-box">
+                <svg viewBox="0 0 ${svgW} ${svgH}" width="100%" height="220" role="img" aria-label="График выручки по месяцам">
+                  ${gridLines}
+                  ${barsSvg}
+                </svg>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Распределение по этапам воронки</h2>
+                  <div class="panel-sub">Количество и объем сделок на каждом этапе</div>
+                </div>
+              </div>
+              <div class="funnel-list">
+                ${funnelHtml}
+              </div>
+            </div>
+          </div>
+
+          <div class="analytics-grid" style="margin-bottom:0;">
+            <div class="panel">
+              <div class="panel-header">
+                <h2 class="panel-title">Эффективность каналов привлечения</h2>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Источник</th>
+                      <th class="num">Сделок</th>
+                      <th class="num">Оплачено</th>
+                      <th class="num">Конверсия</th>
+                      <th class="num">В воронке</th>
+                      <th class="num">Выручка</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${sourceRows.map(r => `
+                      <tr>
+                        <td style="font-weight:500;">${esc(r.src)}</td>
+                        <td class="num mono">${r.count}</td>
+                        <td class="num mono">${r.wonCount}</td>
+                        <td class="num mono">${r.conv.toFixed(0)}%</td>
+                        <td class="num">${fmtRub(r.sPipe)}</td>
+                        <td class="num" style="font-weight:600;color:${r.sRev > 0 ? 'var(--st-won-ink)' : 'var(--ink-secondary)'};">${fmtRub(r.sRev)}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h2 class="panel-title">Показатели менеджеров</h2>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Менеджер</th>
+                      <th class="num">Сделок</th>
+                      <th class="num">Конверсия</th>
+                      <th class="num">В работе</th>
+                      <th class="num">Оплачено</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${mgrRows.map(r => `
+                      <tr>
+                        <td style="font-weight:500;">
+                          <span style="display:inline-flex;align-items:center;gap:7px;">
+                            <span class="avatar-xs">${esc(initials(r.mgr))}</span>
+                            ${esc(r.mgr)}
+                          </span>
+                        </td>
+                        <td class="num mono">${r.count}</td>
+                        <td class="num mono">${r.conv.toFixed(0)}%</td>
+                        <td class="num">${fmtRub(r.mPipe)}</td>
+                        <td class="num" style="font-weight:600;color:var(--st-won-ink);">${fmtRub(r.mRev)}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // ================= DEAL INSPECTOR DRAWER =================
+      window.openDrawer = function (id) {
+        const deal = state.deals.find(d => d.id === id);
+        if (!deal) return;
+        activeDrawerDealId = id;
+
+        const st = STAGE_MAP[deal.stage] || STAGES[0];
+        document.getElementById('drawerDealId').textContent = deal.id;
+        const badge = document.getElementById('drawerStageBadge');
+        badge.style.background = st.bg;
+        badge.style.color = st.ink;
+        badge.innerHTML = `<span class="stage-dot" style="background:${st.dot};"></span>${esc(st.label)}`;
+
+        document.getElementById('drawerDeleteZone').innerHTML =
+          `<button type="button" class="btn btn-danger btn-sm" onclick="promptDeleteDeal()">Удалить сделку</button>`;
+
+        const body = document.getElementById('drawerBody');
+        body.innerHTML = `
+          <div class="form-grid">
+            <div class="form-group full">
+              <label class="form-label" for="edTitle">Название сделки</label>
+              <input id="edTitle" class="form-input" value="${esc(deal.title)}">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="edCompany">Компания</label>
+              <input id="edCompany" class="form-input" value="${esc(deal.company)}">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="edAmount">Сумма (₽)</label>
+              <input id="edAmount" type="number" min="0" step="1000" class="form-input tabular" value="${deal.amount}">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="edStage">Этап воронки</label>
+              <select id="edStage" class="form-select" onchange="onDrawerStageChange(this.value)">
+                ${STAGES.map(s => `<option value="${s.id}" ${s.id === deal.stage ? 'selected' : ''}>${esc(s.label)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="edProb">Вероятность: <strong id="edProbLabel" class="mono">${deal.probability}%</strong></label>
+              <div class="range-row" style="height:34px;">
+                <input id="edProb" type="range" min="0" max="100" step="5" value="${deal.probability}" oninput="document.getElementById('edProbLabel').textContent = this.value + '%'">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="edManager">Менеджер</label>
+              <select id="edManager" class="form-select">
+                ${MANAGERS.map(m => `<option value="${esc(m)}" ${m === deal.manager ? 'selected' : ''}>${esc(m)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="edSource">Источник</label>
+              <select id="edSource" class="form-select">
+                ${SOURCES.map(s => `<option value="${esc(s)}" ${s === deal.source ? 'selected' : ''}>${esc(s)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="form-group full">
+              <label class="form-label" for="edNextAction">Следующий шаг</label>
+              <input id="edNextAction" class="form-input" value="${esc(deal.nextAction || '')}">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="edNextDate">Дата следующего шага</label>
+              <input id="edNextDate" type="date" class="form-input tabular" value="${esc(deal.nextDate || '')}">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="edInn">ИНН</label>
+              <input id="edInn" class="form-input mono" value="${esc(deal.inn || '')}">
+            </div>
+          </div>
+
+          <div class="drawer-section">
+            <h3 class="drawer-section-title">Контактные данные</h3>
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label" for="edContact">Контактное лицо</label>
+                <input id="edContact" class="form-input" value="${esc(deal.contact || '')}">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="edContactRole">Должность</label>
+                <input id="edContactRole" class="form-input" value="${esc(deal.contactRole || '')}">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="edPhone">Телефон</label>
+                <input id="edPhone" class="form-input mono" value="${esc(deal.phone || '')}">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="edCity">Город</label>
+                <input id="edCity" class="form-input" value="${esc(deal.city || '')}">
+              </div>
+            </div>
+          </div>
+
+          <div class="drawer-section">
+            <h3 class="drawer-section-title">Лента активности</h3>
+            <form onsubmit="addTimelineNote(event)" style="display:flex;flex-direction:column;gap:8px;">
+              <div style="display:flex;gap:8px;">
+                <select id="tlType" class="form-select" style="width:130px;flex-shrink:0;">
+                  <option value="Звонок">Звонок</option>
+                  <option value="Заметка">Заметка</option>
+                  <option value="Встреча">Встреча</option>
+                  <option value="КП">КП</option>
+                </select>
+                <input id="tlText" class="form-input" placeholder="Зафиксировать итог звонка или заметку..." required>
+                <button type="submit" class="btn btn-secondary" style="flex-shrink:0;">Добавить</button>
+              </div>
+            </form>
+            <div id="drawerTimeline" class="timeline-list">
+              ${renderTimelineItems(deal.timeline || [])}
+            </div>
+          </div>
+        `;
+
+        document.getElementById('drawerBackdrop').classList.add('open');
+        const drawer = document.getElementById('dealDrawer');
+        drawer.classList.add('open');
+        drawer.setAttribute('aria-hidden', 'false');
+      };
+
+      function renderTimelineItems(items) {
+        if (!items.length) {
+          return '<div style="font-size:12px;color:var(--ink-muted);padding:8px 0;">История взаимодействий пока пуста</div>';
+        }
+        return items.map(it => `
+          <div class="timeline-item">
+            <div class="timeline-head">
+              <span style="font-weight:600;color:var(--ink-primary);">${esc(it.type)} · ${esc(it.author)}</span>
+              <span class="mono" style="font-size:11px;">${esc(it.date)}</span>
+            </div>
+            <div class="timeline-text">${esc(it.text)}</div>
+          </div>
+        `).join('');
+      }
+
+      window.onDrawerStageChange = function (stageId) {
+        const st = STAGE_MAP[stageId];
+        if (!st) return;
+        document.getElementById('edProb').value = st.prob;
+        document.getElementById('edProbLabel').textContent = st.prob + '%';
+        const badge = document.getElementById('drawerStageBadge');
+        badge.style.background = st.bg;
+        badge.style.color = st.ink;
+        badge.innerHTML = `<span class="stage-dot" style="background:${st.dot};"></span>${esc(st.label)}`;
+      };
+
+      window.addTimelineNote = function (e) {
+        e.preventDefault();
+        const deal = state.deals.find(d => d.id === activeDrawerDealId);
+        if (!deal) return;
+        const text = document.getElementById('tlText').value.trim();
+        if (!text) return;
+        const type = document.getElementById('tlType').value;
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+
+        deal.timeline = deal.timeline || [];
+        deal.timeline.unshift({
+          id: 'tl-' + Date.now(),
+          type,
+          date: `Сегодня, ${hh}:${mm}`,
+          author: deal.manager,
+          text
+        });
+        saveState();
+        document.getElementById('tlText').value = '';
+        document.getElementById('drawerTimeline').innerHTML = renderTimelineItems(deal.timeline);
+        showToast('Запись добавлена в ленту');
+      };
+
+      window.saveDrawerEdits = function () {
+        const deal = state.deals.find(d => d.id === activeDrawerDealId);
+        if (!deal) return;
+
+        deal.title = document.getElementById('edTitle').value.trim() || deal.title;
+        deal.company = document.getElementById('edCompany').value.trim() || deal.company;
+        deal.amount = Math.max(0, Number(document.getElementById('edAmount').value) || 0);
+        deal.stage = document.getElementById('edStage').value;
+        deal.probability = Number(document.getElementById('edProb').value) || 0;
+        deal.manager = document.getElementById('edManager').value;
+        deal.source = document.getElementById('edSource').value;
+        deal.nextAction = document.getElementById('edNextAction').value.trim();
+        deal.nextDate = document.getElementById('edNextDate').value;
+        deal.inn = document.getElementById('edInn').value.trim();
+        deal.contact = document.getElementById('edContact').value.trim();
+        deal.contactRole = document.getElementById('edContactRole').value.trim();
+        deal.phone = document.getElementById('edPhone').value.trim();
+        deal.city = document.getElementById('edCity').value.trim();
+
+        saveState();
+        renderAll();
+        closeDrawer();
+        showToast(`Сделка ${deal.id} сохранена`);
+      };
+
+      window.promptDeleteDeal = function () {
+        document.getElementById('drawerDeleteZone').innerHTML = `
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span style="font-size:12px;color:var(--danger-ink);">Точно удалить?</span>
+            <button type="button" class="btn btn-danger btn-sm" onclick="confirmDeleteDeal()">Да, удалить</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="cancelDeleteDeal()">Отмена</button>
+          </div>
+        `;
+      };
+
+      window.cancelDeleteDeal = function () {
+        document.getElementById('drawerDeleteZone').innerHTML =
+          `<button type="button" class="btn btn-danger btn-sm" onclick="promptDeleteDeal()">Удалить сделку</button>`;
+      };
+
+      window.confirmDeleteDeal = function () {
+        if (!activeDrawerDealId) return;
+        const removedId = activeDrawerDealId;
+        state.deals = state.deals.filter(d => d.id !== removedId);
+        state.tasks = state.tasks.filter(t => t.dealId !== removedId);
+        saveState();
+        closeDrawer();
+        renderAll();
+        showToast(`Сделка ${removedId} удалена`);
+      };
+
+      window.closeDrawer = function () {
+        activeDrawerDealId = null;
+        document.getElementById('drawerBackdrop').classList.remove('open');
+        const drawer = document.getElementById('dealDrawer');
+        drawer.classList.remove('open');
+        drawer.setAttribute('aria-hidden', 'true');
+      };
+
+      // ================= COMMERCIAL PROPOSAL MODAL =================
+      window.openProposalModal = function () {
+        const deal = state.deals.find(d => d.id === activeDrawerDealId);
+        if (!deal) return;
+
+        const baseAmount = Math.round(deal.amount * 0.85);
+        const serviceAmount = deal.amount - baseAmount;
+        const vat = Math.round(deal.amount - deal.amount / 1.2);
+        const todayRu = fmtDateRu(isoDateOffset(0));
+        const validUntilRu = fmtDateRu(isoDateOffset(14));
+
+        document.getElementById('proposalPrintArea').innerHTML = `
+          <div class="proposal-top">
+            <div>
+              <div style="font-size:16px;font-weight:700;letter-spacing:-0.015em;color:var(--accent);">МЕРИДИАН ИНЖИНИРИНГ</div>
+              <div style="font-size:11.5px;color:var(--ink-secondary);margin-top:2px;">ИНН 7708000124 / КПП 770801001 · г. Москва</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="mono" style="font-size:12.5px;font-weight:600;">КП № ${esc(deal.id)}</div>
+              <div class="tabular" style="font-size:11.5px;color:var(--ink-secondary);">от ${todayRu}</div>
+            </div>
+          </div>
+
+          <div style="margin-bottom:18px;font-size:13px;">
+            <div style="color:var(--ink-secondary);font-size:11.5px;margin-bottom:3px;">Кому:</div>
+            <div style="font-weight:600;">${esc(deal.company)} ${deal.inn ? `(ИНН ${esc(deal.inn)})` : ''}</div>
+            <div style="color:var(--ink-secondary);">${esc(deal.contact)}${deal.contactRole ? ', ' + esc(deal.contactRole) : ''}${deal.city ? ' · г. ' + esc(deal.city) : ''}</div>
+          </div>
+
+          <div style="font-size:14px;font-weight:600;margin-bottom:8px;">
+            Предмет предложения: ${esc(deal.title)}
+          </div>
+          <p style="font-size:12.5px;color:var(--ink-secondary);margin:0 0 14px;line-height:1.5;">
+            Благодарим за обращение. Предлагаем поставку и внедрение решения «под ключ» с соблюдением технических требований и гарантийной поддержкой 12 месяцев.
+          </p>
+
+          <table class="proposal-table">
+            <thead>
+              <tr>
+                <th style="width:36px;">№</th>
+                <th>Наименование работ / поставки</th>
+                <th style="width:70px;text-align:right;">Кол-во</th>
+                <th style="width:130px;text-align:right;">Сумма</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono">1</td>
+                <td>${esc(deal.title)} (основной комплект)</td>
+                <td class="num mono">1 компл.</td>
+                <td class="num tabular" style="font-weight:500;">${fmtRub(baseAmount)}</td>
+              </tr>
+              <tr>
+                <td class="mono">2</td>
+                <td>Доставка, пусконаладочные работы и инструктаж персонала</td>
+                <td class="num mono">1 усл.</td>
+                <td class="num tabular" style="font-weight:500;">${fmtRub(serviceAmount)}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div style="display:flex;justify-content:flex-end;margin-top:12px;">
+            <div style="width:260px;font-size:13px;">
+              <div style="display:flex;justify-content:space-between;padding:4px 0;color:var(--ink-secondary);">
+                <span>В том числе НДС 20%:</span>
+                <span class="tabular">${fmtRub(vat)}</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding:8px 0 0;margin-top:4px;border-top:1px solid var(--border-strong);font-size:15px;font-weight:700;">
+                <span>Итого к оплате:</span>
+                <span class="tabular">${fmtRub(deal.amount)}</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:22px;padding-top:14px;border-top:1px solid var(--border-hairline);display:flex;justify-content:space-between;font-size:12px;color:var(--ink-secondary);gap:12px;flex-wrap:wrap;">
+            <div>Условия оплаты: 50% предоплата, 50% по факту приемки.<br>Предложение действительно до <strong class="tabular" style="color:var(--ink-primary);">${validUntilRu}</strong>.</div>
+            <div style="text-align:right;">Ответственный менеджер:<br><strong style="color:var(--ink-primary);">${esc(deal.manager)}</strong></div>
+          </div>
+        `;
+
+        document.getElementById('proposalModal').classList.add('open');
+      };
+
+      window.closeProposalModal = function () {
+        document.getElementById('proposalModal').classList.remove('open');
+      };
+
+      window.copyProposalText = function () {
+        const deal = state.deals.find(d => d.id === activeDrawerDealId);
+        if (!deal) return;
+        const text = `Коммерческое предложение №${deal.id}\nКлиент: ${deal.company} (ИНН ${deal.inn || '—'})\nПредмет: ${deal.title}\nСумма: ${fmtRub(deal.amount)} (в т.ч. НДС 20%)\nСрок действия: до ${fmtDateRu(isoDateOffset(14))}\nМенеджер: ${deal.manager}`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('Текст КП скопирован в буфер'));
+        } else {
+          showToast('КП готово к печати');
+        }
+      };
+
+      // ================= NEW DEAL MODAL =================
+      window.openNewDealModal = function () {
+        document.getElementById('newDealForm').reset();
+        document.getElementById('ndNextDate').value = isoDateOffset(2);
+        document.getElementById('newDealModal').classList.add('open');
+        setTimeout(() => document.getElementById('ndTitle').focus(), 40);
+      };
+
+      window.closeNewDealModal = function () {
+        document.getElementById('newDealModal').classList.remove('open');
+      };
+
+      window.submitNewDeal = function (e) {
+        e.preventDefault();
+        const title = document.getElementById('ndTitle').value.trim();
+        const company = document.getElementById('ndCompany').value.trim();
+        const amount = Math.max(0, Number(document.getElementById('ndAmount').value) || 0);
+        if (!title || !company) return;
+
+        const stage = document.getElementById('ndStage').value || 'new';
+        const st = STAGE_MAP[stage] || STAGES[0];
+        const contactRaw = document.getElementById('ndContact').value.trim();
+        const [contactName, contactRole] = contactRaw.split(',').map(s => (s || '').trim());
+        const innRaw = document.getElementById('ndInn').value.trim();
+        const [inn, city] = innRaw.split(',').map(s => (s || '').trim());
+
+        const newId = 'MRD-' + state.nextSeq++;
+        const manager = document.getElementById('ndManager').value;
+
+        const newDeal = {
+          id: newId,
+          title,
+          company,
+          inn: inn || '—',
+          city: city || 'Москва',
+          contact: contactName || 'Контакт не указан',
+          contactRole: contactRole || '',
+          phone: '+7 (495) 000-00-00',
+          email: '',
+          amount,
+          stage,
+          probability: st.prob,
+          manager,
+          source: document.getElementById('ndSource').value,
+          nextAction: 'Провести первичную квалификацию',
+          nextDate: document.getElementById('ndNextDate').value || isoDateOffset(2),
+          createdAt: isoDateOffset(0),
+          timeline: [
+            { id: 'tl-' + Date.now(), type: 'Создание', date: 'Только что', author: manager, text: 'Создана новая сделка в CRM.' }
+          ]
+        };
+
+        state.deals.unshift(newDeal);
+        saveState();
+        closeNewDealModal();
+        activeSection = 'deals';
+        renderAll();
+        showToast(`Создана сделка ${newId}`);
+      };
+
+      // ================= COMMAND PALETTE (0ms) =================
+      window.openCmdPalette = function () {
+        cmdOpen = true;
+        cmdIndex = 0;
+        const backdrop = document.getElementById('cmdBackdrop');
+        backdrop.classList.add('open');
+        const input = document.getElementById('cmdInput');
+        input.value = '';
+        renderCmdList();
+        input.focus();
+      };
+
+      window.closeCmdPalette = function () {
+        cmdOpen = false;
+        document.getElementById('cmdBackdrop').classList.remove('open');
+      };
+
+      window.renderCmdList = function () {
+        const q = (document.getElementById('cmdInput').value || '').trim().toLowerCase();
+        const actions = [
+          { group: 'Быстрые действия', label: 'Новая сделка', sub: 'Создать карточку сделки', run: () => openNewDealModal() },
+          { group: 'Быстрые действия', label: 'Перейти: Сделки', sub: 'Канбан и таблица', run: () => switchSection('deals') },
+          { group: 'Быстрые действия', label: 'Перейти: Клиенты', sub: 'Справочник компаний', run: () => switchSection('clients') },
+          { group: 'Быстрые действия', label: 'Перейти: Задачи', sub: 'Контроль дедлайнов', run: () => switchSection('tasks') },
+          { group: 'Быстрые действия', label: 'Перейти: Аналитика', sub: 'Выручка и конверсия', run: () => switchSection('analytics') },
+          { group: 'Быстрые действия', label: 'Переключить вид Канбан / Таблица', sub: 'Раздел Сделки', run: () => { activeSection = 'deals'; setDealsView(dealsView === 'kanban' ? 'table' : 'kanban'); } },
+          { group: 'Быстрые действия', label: 'Экспорт сделок в CSV', sub: 'UTF-8 для Excel', run: () => exportCSV() }
+        ];
+
+        const dealMatches = state.deals.map(d => ({
+          group: 'Сделки',
+          label: `${d.id} · ${d.title}`,
+          sub: `${d.company} · ${fmtRub(d.amount)}`,
+          run: () => openDrawer(d.id)
+        }));
+
+        const all = [...dealMatches, ...actions];
+        cmdItems = q
+          ? all.filter(it => `${it.label} ${it.sub}`.toLowerCase().includes(q))
+          : [...actions.slice(0, 5), ...dealMatches.slice(0, 6)];
+
+        if (cmdIndex >= cmdItems.length) cmdIndex = 0;
+
+        const listEl = document.getElementById('cmdList');
+        if (!cmdItems.length) {
+          listEl.innerHTML = '<div style="padding:24px;text-align:center;color:var(--ink-muted);font-size:12.5px;">Ничего не найдено</div>';
+          return;
+        }
+
+        let lastGroup = '';
+        let html = '';
+        cmdItems.forEach((it, idx) => {
+          if (it.group !== lastGroup) {
+            html += `<div class="cmd-group-label">${esc(it.group)}</div>`;
+            lastGroup = it.group;
+          }
+          html += `
+            <button type="button" class="cmd-item ${idx === cmdIndex ? 'active' : ''}" data-cmd-idx="${idx}"
+                    onmouseenter="setCmdIndex(${idx})"
+                    onclick="executeCmdItem(${idx})">
+              <span style="font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(it.label)}</span>
+              <span class="cmd-item-sub tabular" style="white-space:nowrap;flex-shrink:0;">${esc(it.sub)}</span>
+            </button>
+          `;
+        });
+        listEl.innerHTML = html;
+      };
+
+      window.setCmdIndex = function (idx) {
+        cmdIndex = idx;
+        document.querySelectorAll('.cmd-item').forEach((el, i) => {
+          el.classList.toggle('active', i === cmdIndex);
+        });
+      };
+
+      window.executeCmdItem = function (idx) {
+        const item = cmdItems[idx];
+        closeCmdPalette();
+        if (item && item.run) item.run();
+      };
+
+      // ================= NAVIGATION & CONTROLS =================
+      window.switchSection = function (sec) {
+        activeSection = sec;
+        toggleMobileSidebar(false);
+        renderAll();
+      };
+
+      window.setDealsView = function (view) {
+        dealsView = view;
+        document.querySelectorAll('#dealsViewToggle .seg-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.view === view);
+        });
+        renderAll();
+      };
+
+      window.sortTable = function (key) {
+        if (tableSort.key === key) {
+          tableSort.dir = tableSort.dir === 'asc' ? 'desc' : 'asc';
+        } else {
+          tableSort.key = key;
+          tableSort.dir = (key === 'amount' || key === 'probability') ? 'desc' : 'asc';
+        }
+        renderAll();
+      };
+
+      window.onFilterChange = function () {
+        renderAll();
+      };
+
+      window.toggleMobileSidebar = function (open) {
+        document.getElementById('sidebar').classList.toggle('open', open);
+        document.getElementById('sidebarOverlay').classList.toggle('open', open);
+      };
+
+      window.resetDemoData = function () {
+        state = createSeedData();
+        companyFilter = '';
+        document.getElementById('globalSearch').value = '';
+        document.getElementById('filterSource').value = '';
+        document.getElementById('filterManager').value = '';
+        saveState();
+        closeDrawer();
+        renderAll();
+        showToast('Демо-данные восстановлены');
+      };
+
+      window.exportCSV = function () {
+        const deals = getFilteredDeals();
+        const headers = ['ID', 'Сделка', 'Компания', 'ИНН', 'Город', 'Контакт', 'Этап', 'Сумма (RUB)', 'Вероятность (%)', 'Менеджер', 'Источник', 'Следующий шаг', 'Дата шага'];
+        const csvEsc = v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+
+        const rows = deals.map(d => [
+          d.id,
+          d.title,
+          d.company,
+          d.inn,
+          d.city,
+          d.contact,
+          (STAGE_MAP[d.stage] || {}).label || d.stage,
+          d.amount,
+          d.probability,
+          d.manager,
+          d.source,
+          d.nextAction,
+          fmtDateRu(d.nextDate)
+        ].map(csvEsc).join(';'));
+
+        const csvContent = '\uFEFF' + [headers.map(csvEsc).join(';'), ...rows].join('\r\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `meridian-crm-deals-${isoDateOffset(0)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast(`Выгружено сделок в CSV: ${deals.length}`);
+      };
+
+      // Global Keyboard Shortcuts
+      document.addEventListener('keydown', function (e) {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          if (cmdOpen) closeCmdPalette();
+          else openCmdPalette();
+          return;
+        }
+
+        if (cmdOpen) {
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            closeCmdPalette();
+          } else if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            if (cmdItems.length) {
+              cmdIndex = (cmdIndex + 1) % cmdItems.length;
+              setCmdIndex(cmdIndex);
+              const activeEl = document.querySelector(`.cmd-item[data-cmd-idx="${cmdIndex}"]`);
+              if (activeEl) activeEl.scrollIntoView({ block: 'nearest' });
+            }
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            if (cmdItems.length) {
+              cmdIndex = (cmdIndex - 1 + cmdItems.length) % cmdItems.length;
+              setCmdIndex(cmdIndex);
+              const activeEl = document.querySelector(`.cmd-item[data-cmd-idx="${cmdIndex}"]`);
+              if (activeEl) activeEl.scrollIntoView({ block: 'nearest' });
+            }
+          } else if (e.key === 'Enter') {
+            e.preventDefault();
+            executeCmdItem(cmdIndex);
+          }
+          return;
+        }
+
+        if (e.key === 'Escape') {
+          if (document.getElementById('proposalModal').classList.contains('open')) {
+            closeProposalModal();
+          } else if (document.getElementById('newDealModal').classList.contains('open')) {
+            closeNewDealModal();
+          } else if (activeDrawerDealId) {
+            closeDrawer();
+          }
+        }
+      });
+
+      // Boot
+      populateFilterDropdowns();
+      renderAll();
+    })();
   </script>
 </body>
 </html>
-
