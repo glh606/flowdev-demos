@@ -1,0 +1,256 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlowCRM — Интерактивное демо кастомной CRM-системы</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0c101b; --panel: #131a2b; --card: #1a2338; --border: rgba(255,255,255,0.08);
+      --text: #f1f5f9; --muted: #94a3b8; --blue: #4f8cff; --green: #22c55e; --amber: #f59e0b; --purple: #a855f7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 16px 24px; background: var(--panel); border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 18px; }
+    .demo-pill { font-size: 11px; background: rgba(79,140,255,0.18); color: #9ec0ff; padding: 4px 10px; border-radius: 999px; font-weight: 600; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    input, select, textarea {
+      background: var(--bg); border: 1px solid var(--border); color: var(--text);
+      padding: 9px 12px; border-radius: 10px; font-family: inherit; font-size: 13px;
+    }
+    button {
+      cursor: pointer; border: none; border-radius: 10px; padding: 9px 14px;
+      font-family: inherit; font-weight: 600; font-size: 13px; transition: opacity 0.15s;
+    }
+    button:hover { opacity: 0.9; }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-ghost { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+    .wrap { max-width: 1360px; margin: 0 auto; padding: 20px 24px 40px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .kpi { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+    .kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .kpi-val { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+    .board { display: grid; grid-template-columns: repeat(4, minmax(260px, 1fr)); gap: 16px; overflow-x: auto; padding-bottom: 8px; }
+    .col { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 14px; min-height: 460px; }
+    .col-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .col-title { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .col-sum { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; }
+    .deal {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 13px;
+      margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .deal-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .deal-name { font-weight: 700; font-size: 14px; }
+    .deal-amount { font-weight: 800; font-size: 13px; color: #86efac; white-space: nowrap; }
+    .deal-meta { font-size: 12px; color: var(--muted); }
+    .deal-note { font-size: 12px; color: #cbd5e1; background: rgba(0,0,0,0.22); padding: 7px 9px; border-radius: 8px; }
+    .deal-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 2px; }
+    .deal-foot select { padding: 5px 8px; font-size: 12px; flex: 1; }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: #14532d; border: 1px solid #22c55e;
+      color: #dcfce7; padding: 12px 16px; border-radius: 12px; font-size: 13px; font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45); display: none; z-index: 50; max-width: 360px;
+    }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: none;
+      align-items: center; justify-content: center; z-index: 40; padding: 16px;
+    }
+    .modal {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+      padding: 22px; width: 100%; max-width: 440px; display: grid; gap: 12px;
+    }
+    .modal h3 { font-size: 18px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+    a.back { color: #9ec0ff; text-decoration: none; font-size: 13px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <a class="back" href="./index.html">← Портфолио</a>
+      <span>FlowCRM</span>
+      <span class="demo-pill">Интерактивное демо</span>
+    </div>
+    <div class="actions">
+      <input id="search" type="search" placeholder="Поиск по клиенту или сделке..." />
+      <select id="sourceFilter">
+        <option value="all">Все источники</option>
+        <option value="Сайт">Сайт</option>
+        <option value="Telegram">Telegram</option>
+        <option value="Авито">Авито</option>
+        <option value="Рекомендация">Рекомендация</option>
+      </select>
+      <button class="btn-ghost" id="exportBtn">Экспорт CSV</button>
+      <button class="btn-primary" id="newDealBtn">+ Новая сделка</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="kpis">
+      <div class="kpi"><div class="kpi-label">Всего сделок в воронке</div><div class="kpi-val" id="kpiCount">0</div></div>
+      <div class="kpi"><div class="kpi-label">Общий объём воронки</div><div class="kpi-val" id="kpiTotal">0 ₽</div></div>
+      <div class="kpi"><div class="kpi-label">Закрыто (Оплачено)</div><div class="kpi-val" style="color:#4ade80" id="kpiWon">0 ₽</div></div>
+      <div class="kpi"><div class="kpi-label">Конверсия в оплату</div><div class="kpi-val" style="color:#60a5fa" id="kpiConv">0%</div></div>
+    </section>
+
+    <section class="board" id="board"></section>
+  </main>
+
+  <div class="modal-bg" id="modalBg">
+    <form class="modal" id="dealForm">
+      <h3>Добавить новую сделку</h3>
+      <input name="title" required placeholder="Название сделки (напр., Корпоративный сайт)" />
+      <input name="client" required placeholder="Клиент / Компания" />
+      <input name="amount" type="number" min="1000" step="1000" required placeholder="Сумма, ₽ (напр., 65000)" />
+      <select name="source">
+        <option value="Сайт">Источник: Сайт</option>
+        <option value="Telegram">Источник: Telegram</option>
+        <option value="Авито">Источник: Авито</option>
+        <option value="Рекомендация">Источник: Рекомендация</option>
+      </select>
+      <textarea name="note" rows="3" placeholder="Комментарий / детали ТЗ"></textarea>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" id="cancelModal">Отмена</button>
+        <button type="submit" class="btn-primary">Создать + Telegram</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STAGES = [
+      { id: 'new', name: 'Новые заявки', color: '#4f8cff' },
+      { id: 'negotiation', name: 'Согласование ТЗ', color: '#f59e0b' },
+      { id: 'progress', name: 'В разработке', color: '#a855f7' },
+      { id: 'won', name: 'Оплачено / Сдано', color: '#22c55e' }
+    ];
+
+    const DEFAULT_DEALS = [
+      { id: 1, title: 'B2B-портал и каталог', client: 'ООО «ПромТех»', amount: 120000, stage: 'new', source: 'Сайт', note: 'Нужен каталог на 4 000 SKU и личный кабинет оптовика.' },
+      { id: 2, title: 'Интеграция WB + Telegram бот', client: 'ИП Смирнов А.', amount: 45000, stage: 'negotiation', source: 'Telegram', note: 'Оповещения об остатках и ежедневная сводка продаж.' },
+      { id: 3, title: 'Мини-CRM для сети студий', client: 'Studio Line', amount: 95000, stage: 'progress', source: 'Рекомендация', note: 'Канбан, учёт мастеров, напоминания клиентам.' },
+      { id: 4, title: 'Парсер цен конкурентов', client: 'AutoParts72', amount: 35000, stage: 'won', source: 'Авито', note: 'Скрипт на Python + выгрузка в Google Таблицы по расписанию.' },
+      { id: 5, title: 'Редизайн сайта услуг + SEO', client: 'Клиника «Атлант»', amount: 75000, stage: 'won', source: 'Сайт', note: 'PageSpeed 96, запись через виджет, цели Метрики.' }
+    ];
+
+    let deals = JSON.parse(localStorage.getItem('flowcrm_deals_v1') || 'null') || DEFAULT_DEALS;
+
+    const fmt = n => new Intl.NumberFormat('ru-RU').format(n) + ' ₽';
+    function notify(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.style.display = 'block';
+      clearTimeout(window._t); window._t = setTimeout(() => t.style.display = 'none', 3200);
+    }
+    function save() { localStorage.setItem('flowcrm_deals_v1', JSON.stringify(deals)); }
+
+    function render() {
+      const q = document.getElementById('search').value.trim().toLowerCase();
+      const src = document.getElementById('sourceFilter').value;
+      const filtered = deals.filter(d =>
+        (src === 'all' || d.source === src) &&
+        (!q || (d.title + ' ' + d.client + ' ' + d.note).toLowerCase().includes(q))
+      );
+
+      const total = filtered.reduce((s, d) => s + Number(d.amount), 0);
+      const wonDeals = filtered.filter(d => d.stage === 'won');
+      const wonSum = wonDeals.reduce((s, d) => s + Number(d.amount), 0);
+      document.getElementById('kpiCount').textContent = filtered.length;
+      document.getElementById('kpiTotal').textContent = fmt(total);
+      document.getElementById('kpiWon').textContent = fmt(wonSum);
+      document.getElementById('kpiConv').textContent = filtered.length ? Math.round((wonDeals.length / filtered.length) * 100) + '%' : '0%';
+
+      const board = document.getElementById('board');
+      board.innerHTML = '';
+      STAGES.forEach(st => {
+        const items = filtered.filter(d => d.stage === st.id);
+        const colSum = items.reduce((s, d) => s + Number(d.amount), 0);
+        const col = document.createElement('div');
+        col.className = 'col';
+        col.innerHTML = `
+          <div class="col-head">
+            <div class="col-title"><span class="dot" style="background:${st.color}"></span>${st.name} (${items.length})</div>
+            <div class="col-sum">${fmt(colSum)}</div>
+          </div>
+        `;
+        items.forEach(d => {
+          const card = document.createElement('div');
+          card.className = 'deal';
+          const opts = STAGES.map(s => `<option value="${s.id}" ${s.id === d.stage ? 'selected' : ''}>${s.name}</option>`).join('');
+          card.innerHTML = `
+            <div class="deal-top">
+              <div class="deal-name">${d.title}</div>
+              <div class="deal-amount">${fmt(d.amount)}</div>
+            </div>
+            <div class="deal-meta">${d.client} · ${d.source}</div>
+            <div class="deal-note">${d.note || 'Без комментария'}</div>
+            <div class="deal-foot">
+              <select data-id="${d.id}">${opts}</select>
+              <button class="btn-ghost" data-del="${d.id}" title="Удалить">✕</button>
+            </div>
+          `;
+          col.appendChild(card);
+        });
+        board.appendChild(col);
+      });
+
+      board.querySelectorAll('select[data-id]').forEach(sel => {
+        sel.addEventListener('change', e => {
+          const id = Number(e.target.dataset.id);
+          const deal = deals.find(x => x.id === id);
+          if (deal) {
+            deal.stage = e.target.value;
+            save(); render();
+            notify(`Этап сделки «${deal.title}» обновлён (вебхук в Telegram отправлен)`);
+          }
+        });
+      });
+      board.querySelectorAll('button[data-del]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          const id = Number(e.target.dataset.del);
+          deals = deals.filter(x => x.id !== id);
+          save(); render();
+        });
+      });
+    }
+
+    document.getElementById('search').addEventListener('input', render);
+    document.getElementById('sourceFilter').addEventListener('change', render);
+    document.getElementById('newDealBtn').addEventListener('click', () => document.getElementById('modalBg').style.display = 'flex');
+    document.getElementById('cancelModal').addEventListener('click', () => document.getElementById('modalBg').style.display = 'none');
+    document.getElementById('dealForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      deals.unshift({
+        id: Date.now(),
+        title: fd.get('title'),
+        client: fd.get('client'),
+        amount: Number(fd.get('amount')),
+        stage: 'new',
+        source: fd.get('source'),
+        note: fd.get('note')
+      });
+      save(); render();
+      e.target.reset();
+      document.getElementById('modalBg').style.display = 'none';
+      notify('Новая сделка добавлена в CRM · Уведомление отправлено в Telegram-бот');
+    });
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const header = 'ID;Сделка;Клиент;Сумма;Этап;Источник;Комментарий\n';
+      const rows = deals.map(d => `${d.id};"${d.title}";"${d.client}";${d.amount};${d.stage};${d.source};"${(d.note||'').replace(/"/g,'""')}"`).join('\n');
+      const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'flowcrm_export.csv'; a.click();
+      notify('Выгрузка flowcrm_export.csv скачана');
+    });
+
+    render();
+  </script>
+</body>
+</html>
+

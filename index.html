@@ -1,0 +1,190 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlowDev Studio — Разработка сайтов, CRM-систем и ИИ-автоматизации</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --surface: #121829;
+      --surface-2: #182036;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f3f6fc;
+      --muted: #9aa6c1;
+      --accent: #4f8cff;
+      --accent-2: #22d3ee;
+      --green: #22c55e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: radial-gradient(circle at 15% 10%, rgba(79, 140, 255, 0.14), transparent 40%),
+                  radial-gradient(circle at 85% 20%, rgba(34, 211, 238, 0.10), transparent 35%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 20px 0;
+      backdrop-filter: blur(10px);
+      position: sticky; top: 0; background: rgba(11, 15, 25, 0.8); z-index: 20;
+    }
+    .nav { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .brand { font-weight: 800; font-size: 18px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px var(--green); }
+    .badge {
+      font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 999px;
+      background: rgba(79, 140, 255, 0.15); color: #9ec0ff; border: 1px solid rgba(79, 140, 255, 0.3);
+    }
+    .hero { padding: 72px 0 48px; }
+    .hero h1 { font-size: clamp(32px, 5vw, 52px); line-height: 1.12; letter-spacing: -0.03em; max-width: 820px; margin: 18px 0 20px; }
+    .hero p { color: var(--muted); font-size: 18px; max-width: 680px; margin-bottom: 28px; }
+    .stack { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 40px; }
+    .chip {
+      font-size: 13px; color: #dbe6ff; background: var(--surface); border: 1px solid var(--border);
+      padding: 7px 14px; border-radius: 10px; font-weight: 500;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; margin-bottom: 64px; }
+    .card {
+      background: linear-gradient(180deg, var(--surface), var(--surface-2));
+      border: 1px solid var(--border); border-radius: 20px; padding: 28px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 20px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .card:hover { transform: translateY(-4px); border-color: rgba(79, 140, 255, 0.45); }
+    .card-tag { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent-2); font-weight: 700; }
+    .card h2 { font-size: 24px; margin: 8px 0 12px; letter-spacing: -0.02em; }
+    .card p { color: var(--muted); font-size: 15px; margin-bottom: 16px; }
+    .features { list-style: none; display: grid; gap: 8px; margin-bottom: 8px; }
+    .features li { font-size: 14px; color: #d5def2; display: flex; align-items: center; gap: 8px; }
+    .features li::before { content: "✓"; color: var(--green); font-weight: 800; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      background: linear-gradient(135deg, var(--accent), #3b6ef5);
+      color: #fff; text-decoration: none; font-weight: 600; font-size: 15px;
+      padding: 13px 20px; border-radius: 12px; transition: opacity 0.15s ease;
+    }
+    .btn:hover { opacity: 0.92; }
+    .section-title { font-size: 22px; margin-bottom: 18px; }
+    .process {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;
+      margin-bottom: 64px;
+    }
+    .step {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+    }
+    .step-num { font-size: 12px; color: var(--accent); font-weight: 700; margin-bottom: 6px; }
+    .step h3 { font-size: 16px; margin-bottom: 6px; }
+    .step p { font-size: 14px; color: var(--muted); }
+    footer {
+      border-top: 1px solid var(--border); padding: 28px 0 44px;
+      color: var(--muted); font-size: 14px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+    }
+    footer a { color: #9ec0ff; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand"><span class="dot"></span> FlowDev Studio · Web &amp; AI</div>
+      <span class="badge">Открыт к проектам · 15 000 – 150 000+ ₽</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="badge">Живые интерактивные демо-проекты (портфолио)</span>
+      <h1>Разрабатываю быстрые сайты, кастомные CRM-системы и ИИ-автоматизацию под ключ</h1>
+      <p>
+        Ниже — рабочие интерактивные прототипы (демо-проекты), которые можно покликать прямо в браузере.
+        Полный цикл: архитектура, фронтенд, бэкенд, интеграции с Telegram / API / 1С / маркетплейсами и деплой на сервер.
+      </p>
+      <div class="stack">
+        <span class="chip">Python / FastAPI</span>
+        <span class="chip">React / Next.js / TypeScript</span>
+        <span class="chip">PostgreSQL / SQLite</span>
+        <span class="chip">Telegram Bots &amp; Mini Apps</span>
+        <span class="chip">AI-агенты &amp; LLM API</span>
+        <span class="chip">Парсинг &amp; SEO PageSpeed 95+</span>
+      </div>
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <div>
+          <div class="card-tag">Демо №1 · Веб-приложение / CRM</div>
+          <h2>FlowCRM — Кастомная CRM-система для бизнеса</h2>
+          <p>
+            Полноценная интерактивная CRM-панель под бизнес-процессы заказчика без переплаты за лишние лицензии.
+            Все изменения сохраняются локально прямо в браузере.
+          </p>
+          <ul class="features">
+            <li>Канбан-доска сделок с переключением этапов и мгновенным пересчётом воронки</li>
+            <li>Создание новых лидов, поиск, фильтрация по менеджеру и источнику</li>
+            <li>Карточка сделки с заметками, KPI-аналитикой и экспортом базы в CSV</li>
+            <li>Имитация мгновенной отправки уведомления о новой сделке в Telegram</li>
+          </ul>
+        </div>
+        <a class="btn" href="./crm.html">Открыть интерактивное демо CRM →</a>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="card-tag">Демо №2 · High-Conversion B2B-сайт</div>
+          <h2>ApexBuild — Скоростной B2B-лендинг с калькулятором</h2>
+          <p>
+            Коммерческий B2B-сайт с мгновенной загрузкой (PageSpeed 95+), продуманной SEO-структурой,
+            адаптивной вёрсткой и интерактивным расчётом сметы.
+          </p>
+          <ul class="features">
+            <li>Интерактивный калькулятор стоимости и сроков в реальном времени</li>
+            <li>Чистая семантическая вёрстка под SEO Яндекса и Google (без тяжёлых конструкторов)</li>
+            <li>Готовые блоки кейсов, тарифов, FAQ и форма заявки с валидацией</li>
+            <li>Полная адаптивность под мобильные устройства и высокая конверсия</li>
+          </ul>
+        </div>
+        <a class="btn" href="./b2b-landing.html">Открыть демо B2B-лендинга →</a>
+      </article>
+    </section>
+
+    <section>
+      <h2 class="section-title">Как строится работа над вашим проектом</h2>
+      <div class="process">
+        <div class="step">
+          <div class="step-num">01 / Бриф и ТЗ</div>
+          <h3>Фиксация требований</h3>
+          <p>Разбираем задачу в чате или на коротком созвоне, фиксируем этапы, сроки и финальную стоимость.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">02 / Прототип за 48ч</div>
+          <h3>Быстрый интерактивный MVP</h3>
+          <p>Показываю рабочий прототип на тестовом домене уже на старте, чтобы вы сразу видели результат.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">03 / Разработка</div>
+          <h3>Чистый код и интеграции</h3>
+          <p>Подключаем базу данных, Telegram-уведомления, платежи, аналитику и ИИ-модули.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">04 / Запуск</div>
+          <h3>Деплой и передача</h3>
+          <p>Переносим проект на ваш сервер/домен, передаём исходники и понятную инструкцию по управлению.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">
+    <div>© 2026 FlowDev Studio · Демо-портфолио веб-разработки, CRM и ИИ-автоматизации</div>
+    <div>Интерактивные прототипы для демонстрации стека и качества вёрстки</div>
+  </footer>
+</body>
+</html>
+
